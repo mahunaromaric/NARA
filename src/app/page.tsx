@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
+import { AppFooter } from "@/components/AppFooter"
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -21,23 +22,23 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <header className="border-b border-border bg-cream">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link
             href="/"
-            className="font-caveat text-3xl font-bold text-ink hover:text-blue transition-colors"
+            className="inline-flex items-center py-2 -my-2 font-caveat text-3xl font-bold text-ink hover:text-blue transition-colors"
           >
             Nara
           </Link>
           <Link
             href="/login"
-            className="text-sm font-medium text-ink2 hover:text-blue transition-colors"
+            className="inline-flex items-center py-3.5 -my-3.5 text-sm font-medium text-ink2 hover:text-blue transition-colors"
           >
             Se connecter
           </Link>
-        </div>
+        </nav>
       </header>
 
-      <section className="flex flex-1 items-center justify-center bg-cream px-6 py-24">
+      <main className="flex flex-1 items-center justify-center bg-cream px-6 py-24">
         <div className="flex max-w-2xl flex-col items-center gap-6 text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-blue">
             ~ assistant personnel de contenu
@@ -57,7 +58,9 @@ export default function Home() {
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
-      </section>
+      </main>
+
+      <AppFooter />
     </div>
   )
 }
