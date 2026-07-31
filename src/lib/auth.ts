@@ -4,7 +4,8 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
 import { prisma } from "@/lib/db/prisma"
 
 const SESSION_COOKIE = "nara_session"
-const SESSION_MAX_AGE = 60 * 60 * 24 * 7
+const SESSION_INACTIVITY_MS = 20 * 60 * 1000
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex")
@@ -24,13 +25,13 @@ export async function createSession(): Promise<void> {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: SESSION_MAX_AGE,
+    maxAge: COOKIE_MAX_AGE,
     path: "/",
   })
   await prisma.session.create({
     data: {
       tokenHash: hashToken(token),
-      expiresAt: new Date(Date.now() + SESSION_MAX_AGE * 1000),
+      expiresAt: new Date(Date.now() + SESSION_INACTIVITY_MS),
     },
   })
 }
@@ -48,6 +49,10 @@ export async function getSession(): Promise<boolean> {
     await prisma.session.deleteMany({ where: { id: session.id } })
     return false
   }
+  await prisma.session.update({
+    where: { id: session.id },
+    data: { expiresAt: new Date(Date.now() + SESSION_INACTIVITY_MS) },
+  })
   return true
 }
 
