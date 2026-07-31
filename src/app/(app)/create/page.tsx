@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { PenLine, RefreshCw, Check, Pencil, Save, CheckCheck } from "lucide-react"
-import type { Project, Experience } from "@prisma/client"
+import { PenLine, RefreshCw, Check, Pencil, Save, CheckCheck, BookOpen } from "lucide-react"
+import type { Project, Experience, Document } from "@prisma/client"
 import type { ContentFormat, Platform } from "@/types"
 import { Button } from "@/components/ui/Button"
 import { PageHeader } from "@/components/ui/PageHeader"
@@ -45,6 +45,8 @@ export default function CreatePage() {
 
   const [projects, setProjects] = useState<Project[]>([])
   const [experiences, setExperiences] = useState<Experience[]>([])
+  const [documents, setDocuments] = useState<Document[]>([])
+  const [selectedDocs, setSelectedDocs] = useState<string[]>([])
 
   useEffect(() => {
     const paramIdeaId = new URLSearchParams(window.location.search).get("ideaId")
@@ -53,11 +55,13 @@ export default function CreatePage() {
     Promise.all([
       fetch("/api/projects").then((res) => res.json()),
       fetch("/api/experiences").then((res) => res.json()),
+      fetch("/api/knowledge").then((res) => res.json()),
       paramIdeaId ? fetch("/api/ideas").then((res) => res.json()) : null,
     ])
-      .then(([p, e, ideas]) => {
+      .then(([p, e, k, ideas]) => {
         setProjects(p.projects ?? [])
         setExperiences(e.experiences ?? [])
+        setDocuments(k.documents ?? [])
         if (paramIdeaId && ideas) {
           const match = (ideas.ideas ?? []).find(
             (item: { id: string }) => item.id === paramIdeaId
@@ -70,6 +74,12 @@ export default function CreatePage() {
       })
   }, [])
 
+  function toggleDoc(id: string) {
+    setSelectedDocs((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    )
+  }
+
   function payload() {
     return {
       idea,
@@ -77,6 +87,7 @@ export default function CreatePage() {
       platform,
       projectId: projectId || undefined,
       experienceId: experienceId || undefined,
+      documentIds: selectedDocs.length ? selectedDocs : undefined,
     }
   }
 
@@ -272,6 +283,65 @@ export default function CreatePage() {
             ))}
           </Select>
         </div>
+
+        <Card className="flex flex-col gap-3 p-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <BookOpen size={16} className="text-blue" />
+              <p className="font-display text-sm font-semibold text-ink">
+                Documents de mémoire
+              </p>
+            </div>
+            {selectedDocs.length > 0 && (
+              <p className="font-mono text-xs text-muted">
+                {selectedDocs.length} sélectionné
+                {selectedDocs.length > 1 ? "s" : ""}
+              </p>
+            )}
+          </div>
+          <p className="text-xs text-muted">
+            Choisis les documents que NARA doit utiliser comme source de faits.
+          </p>
+          {documents.length === 0 ? (
+            <p className="text-sm text-slate">
+              Aucun document. Importe-en dans la page Mémoire.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {documents.map((doc) => {
+                const active = selectedDocs.includes(doc.id)
+                return (
+                  <button
+                    key={doc.id}
+                    type="button"
+                    onClick={() => toggleDoc(doc.id)}
+                    className={`group flex items-start gap-3 rounded-lg border px-4 py-3 text-left transition-all ${
+                      active
+                        ? "border-blue bg-bluelight text-ink"
+                        : "border-border bg-white text-ink2 hover:border-blue"
+                    }`}
+                  >
+                    <span
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                        active
+                          ? "border-blue bg-blue"
+                          : "border-slate group-hover:border-blue"
+                      }`}
+                    >
+                      {active && <Check size={12} className="text-white" />}
+                    </span>
+                    <span className="flex flex-col">
+                      <span className="text-sm font-medium">{doc.title}</span>
+                      <span className="font-mono text-xs text-muted">
+                        {doc.type}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </Card>
 
         <Textarea
           label="Ton idée"

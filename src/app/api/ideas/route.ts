@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { generateIdeas } from "@/lib/ai/generate"
+import { buildKnowledgeDocuments } from "@/lib/ai/knowledge"
 import { prisma } from "@/lib/db/prisma"
 import { requireAuthApi } from "@/lib/auth"
 
@@ -30,6 +31,8 @@ export async function POST() {
       prisma.experience.findMany(),
     ])
 
+    const knowledgeDocs = buildKnowledgeDocuments(documents)
+
     const context = [
       `Profil : ${profile?.name ?? "Non renseigné"} — ${profile?.role ?? ""} dans ${profile?.domain ?? ""}`,
       profile?.expertise ? `Expertise : ${profile.expertise}` : "",
@@ -39,8 +42,8 @@ export async function POST() {
       experiences.length > 0
         ? `Expériences : ${experiences.map((e: { title: string; problem: string; solution: string }) => `${e.title} : ${e.problem} → ${e.solution}`).join(" | ")}`
         : "",
-      documents.length > 0
-        ? `Documents de connaissance : ${documents.map((d: { title: string; content: string }) => `${d.title} : ${d.content.slice(0, 500)}`).join(" | ")}`
+      knowledgeDocs.length > 0
+        ? `Documents de connaissance : ${knowledgeDocs.map((d) => `${d.title} : ${d.content}`).join(" | ")}`
         : "",
     ]
       .filter(Boolean)

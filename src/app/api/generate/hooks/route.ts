@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { generateHooks } from "@/lib/ai/generate"
+import { buildKnowledgeDocuments } from "@/lib/ai/knowledge"
 import { prisma } from "@/lib/db/prisma"
 import { requireAuthApi } from "@/lib/auth"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const { idea, format, platform, projectId, experienceId } =
+  const { idea, format, platform, projectId, experienceId, documentIds } =
     await request.json()
 
   if (!idea?.trim()) {
@@ -38,13 +39,20 @@ export async function POST(request: Request) {
   const safePlatform: Platform =
     VALID_PLATFORMS.includes(platform) ? platform : "facebook"
 
+  const selectedDocs: string[] = Array.isArray(documentIds)
+    ? documentIds.filter((id): id is string => typeof id === "string")
+    : []
+
   try {
-    const [project, experience, profile] = await Promise.all([
+    const [project, experience, profile, documents] = await Promise.all([
       projectId ? prisma.project.findUnique({ where: { id: projectId } }) : null,
       experienceId
         ? prisma.experience.findUnique({ where: { id: experienceId } })
         : null,
       prisma.profile.findFirst(),
+      selectedDocs.length > 0
+        ? prisma.document.findMany({ where: { id: { in: selectedDocs } } })
+        : [],
     ])
 
     const hooks = await generateHooks({
@@ -55,6 +63,7 @@ export async function POST(request: Request) {
       experience,
       profile,
       styleExamples: profile?.styleExamples ?? undefined,
+      documents: buildKnowledgeDocuments(documents, selectedDocs),
     })
 
     return NextResponse.json({ hooks })

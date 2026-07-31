@@ -2,6 +2,7 @@ import { generateCompletion, generateCompletionStream } from "./client"
 import { getPromptBuilder } from "./prompts"
 import { buildHooksPrompt } from "./prompts/hooks"
 import type { GenerationContext, BuiltPrompt } from "./prompts/types"
+import type { KnowledgeDoc } from "./knowledge"
 import type { ContentFormat, Platform } from "@/types"
 import type { Project, Experience, Profile } from "@prisma/client"
 
@@ -13,6 +14,7 @@ interface GeneratePostInput {
   experience?: Experience | null
   profile?: Profile | null
   styleExamples?: string
+  documents?: KnowledgeDoc[]
   hook?: string
 }
 
@@ -29,6 +31,7 @@ function buildContext(input: GeneratePostInput): GenerationContext {
     experience: input.experience ?? undefined,
     profile: input.profile ?? undefined,
     styleExamples: input.styleExamples,
+    documents: input.documents,
     format: input.format ?? "storytelling-emotionnel",
     platform: input.platform ?? "facebook",
   }

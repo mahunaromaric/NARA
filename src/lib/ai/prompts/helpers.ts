@@ -54,10 +54,19 @@ export function buildSections(
     ? buildIdentityWithExpertise(context)
     : buildIdentity(context)
   const ctx = buildContext(context)
+  const knowledge = context.documents?.length
+    ? `CONNAISSANCE :\n${context.documents
+        .map(
+          (doc) =>
+            `Document « ${doc.title} » (${doc.type}) :\n${doc.content}`
+        )
+        .join("\n\n")}`
+    : ""
 
   return [
     identity ? `IDENTITÉ DE L'UTILISATEUR :\n${identity}` : "",
     ctx ? `CONTEXTE :\n${ctx}` : "",
+    knowledge ? `${knowledge}` : "",
   ]
     .filter(Boolean)
     .join("\n\n")

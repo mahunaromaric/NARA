@@ -14,6 +14,7 @@ export interface GeneratePostRequest {
   platform?: Platform
   projectId?: string
   experienceId?: string
+  documentIds?: string[]
 }
 
 export interface GenerateIdeasRequest {

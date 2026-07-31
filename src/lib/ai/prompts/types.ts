@@ -21,6 +21,11 @@ export interface GenerationContext {
     objectives: string | null
   } | null
   styleExamples?: string
+  documents?: {
+    title: string
+    type: string
+    content: string
+  }[]
   format: ContentFormat
   platform: Platform
 }
