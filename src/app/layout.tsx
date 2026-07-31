@@ -37,7 +37,7 @@ export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL ?? "https://nara-tau-three.vercel.app"
+    process.env.NEXT_PUBLIC_BASE_URL ?? "https://mahuna-nara.vercel.app"
   ),
   title: "NARA — Assistant IA personnel de création de contenu",
   description:

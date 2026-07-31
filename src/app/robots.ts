@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
 
 const baseUrl =
-  process.env.NEXT_PUBLIC_BASE_URL ?? "https://nara-tau-three.vercel.app"
+  process.env.NEXT_PUBLIC_BASE_URL ?? "https://mahuna-nara.vercel.app"
 
 export default function robots(): MetadataRoute.Robots {
   return {

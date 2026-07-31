@@ -11,7 +11,7 @@ const jsonLd = {
   description:
     "NARA apprend votre voix, vos projets et vos expériences pour rédiger des publications qui vous ressemblent vraiment.",
   inLanguage: "fr",
-  url: "https://nara-tau-three.vercel.app/",
+  url: "https://mahuna-nara.vercel.app/",
 }
 
 export default function Home() {
