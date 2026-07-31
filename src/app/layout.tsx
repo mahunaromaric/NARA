@@ -54,6 +54,14 @@ export const metadata: Metadata = {
     description:
       "NARA apprend votre voix, vos projets et vos expériences pour rédiger des publications qui vous ressemblent vraiment.",
     type: "website",
+    url: "/",
+    siteName: "NARA",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NARA — Assistant IA personnel de création de contenu",
+    description:
+      "NARA apprend votre voix, vos projets et vos expériences pour rédiger des publications qui vous ressemblent vraiment.",
   },
 }
 

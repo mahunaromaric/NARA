@@ -1,9 +1,25 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "NARA",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  description:
+    "NARA apprend votre voix, vos projets et vos expériences pour rédiger des publications qui vous ressemblent vraiment.",
+  inLanguage: "fr",
+  url: "https://nara-tau-three.vercel.app/",
+}
+
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <header className="border-b border-border bg-cream">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link
