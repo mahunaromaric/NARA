@@ -1,0 +1,47 @@
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+
+export default function Home() {
+  return (
+    <div className="flex flex-1 flex-col">
+      <header className="border-b border-border bg-cream">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <Link
+            href="/"
+            className="font-caveat text-3xl font-bold text-ink hover:text-blue transition-colors"
+          >
+            Nara
+          </Link>
+          <Link
+            href="/login"
+            className="text-sm font-medium text-ink2 hover:text-blue transition-colors"
+          >
+            Se connecter
+          </Link>
+        </div>
+      </header>
+
+      <section className="flex flex-1 items-center justify-center bg-cream px-6 py-24">
+        <div className="flex max-w-2xl flex-col items-center gap-6 text-center">
+          <p className="font-mono text-xs uppercase tracking-widest text-blue">
+            ~ assistant personnel de contenu
+          </p>
+          <h1 className="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">
+            Write like <span className="text-blue">you</span>.
+          </h1>
+          <p className="max-w-md text-lg text-muted">
+            NARA apprend ta voix, tes projets et tes expériences pour écrire
+            des publications qui te ressemblent vraiment.
+          </p>
+          <Link
+            href="/login"
+            className="group inline-flex items-center gap-2 rounded-lg bg-blue px-6 py-3 font-display font-semibold text-white transition-colors hover:bg-bluedark"
+          >
+            Accéder à NARA
+            <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+      </section>
+    </div>
+  )
+}

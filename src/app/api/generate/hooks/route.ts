@@ -1,0 +1,68 @@
+import { NextResponse } from "next/server"
+import { generateHooks } from "@/lib/ai/generate"
+import { prisma } from "@/lib/db/prisma"
+import { requireAuthApi } from "@/lib/auth"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import type { ContentFormat, Platform } from "@/types"
+
+const VALID_FORMATS: ContentFormat[] = [
+  "storytelling-emotionnel",
+  "technique",
+  "storytelling-pro",
+]
+
+const VALID_PLATFORMS: Platform[] = ["facebook", "linkedin", "x"]
+
+export async function POST(request: Request) {
+  if (!(await requireAuthApi())) {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+  }
+
+  const allowed = await checkRateLimit("generate", getClientIp(request.headers))
+  if (!allowed) {
+    return NextResponse.json(
+      { error: "Limite de génération atteinte, réessayez plus tard" },
+      { status: 429 }
+    )
+  }
+
+  const { idea, format, platform, projectId, experienceId } =
+    await request.json()
+
+  if (!idea?.trim()) {
+    return NextResponse.json({ error: "L'idée est requise" }, { status: 400 })
+  }
+
+  const safeFormat: ContentFormat =
+    VALID_FORMATS.includes(format) ? format : "storytelling-emotionnel"
+  const safePlatform: Platform =
+    VALID_PLATFORMS.includes(platform) ? platform : "facebook"
+
+  try {
+    const [project, experience, profile] = await Promise.all([
+      projectId ? prisma.project.findUnique({ where: { id: projectId } }) : null,
+      experienceId
+        ? prisma.experience.findUnique({ where: { id: experienceId } })
+        : null,
+      prisma.profile.findFirst(),
+    ])
+
+    const hooks = await generateHooks({
+      idea,
+      format: safeFormat,
+      platform: safePlatform,
+      project,
+      experience,
+      profile,
+      styleExamples: profile?.styleExamples ?? undefined,
+    })
+
+    return NextResponse.json({ hooks })
+  } catch (error) {
+    console.error("Erreur de génération des hooks:", error)
+    return NextResponse.json(
+      { error: "Erreur lors de la génération des hooks" },
+      { status: 500 }
+    )
+  }
+}

@@ -1,0 +1,97 @@
+import { generateCompletion, generateCompletionStream } from "./client"
+import { getPromptBuilder } from "./prompts"
+import { buildHooksPrompt } from "./prompts/hooks"
+import type { GenerationContext, BuiltPrompt } from "./prompts/types"
+import type { ContentFormat, Platform } from "@/types"
+import type { Project, Experience, Profile } from "@prisma/client"
+
+interface GeneratePostInput {
+  idea: string
+  format?: ContentFormat
+  platform?: Platform
+  project?: Project | null
+  experience?: Experience | null
+  profile?: Profile | null
+  styleExamples?: string
+  hook?: string
+}
+
+const TEMPERATURE: Record<ContentFormat, number> = {
+  "storytelling-emotionnel": 0.7,
+  technique: 0.4,
+  "storytelling-pro": 0.6,
+}
+
+function buildContext(input: GeneratePostInput): GenerationContext {
+  return {
+    idea: input.idea,
+    project: input.project ?? undefined,
+    experience: input.experience ?? undefined,
+    profile: input.profile ?? undefined,
+    styleExamples: input.styleExamples,
+    format: input.format ?? "storytelling-emotionnel",
+    platform: input.platform ?? "facebook",
+  }
+}
+
+function applyHook(prompt: BuiltPrompt, hook?: string): BuiltPrompt {
+  if (!hook?.trim()) return prompt
+  const hookBlock = `\n\nHOOK CHOISI (commence la publication EXACTEMENT par cette accroche, sans la modifier) :
+« ${hook.trim()} »
+
+La suite doit découler naturellement de cette accroche et la prolonger. L'accroche est la première ligne de la publication.`
+  return { ...prompt, user: `${prompt.user}\n${hookBlock}` }
+}
+
+export async function generatePost(input: GeneratePostInput) {
+  const context = buildContext(input)
+  const builder = getPromptBuilder(context.format)
+  const prompt = applyHook(builder(context), input.hook)
+
+  const content = await generateCompletion(prompt.system, prompt.user, {
+    temperature: TEMPERATURE[context.format],
+  })
+  return content
+}
+
+export async function generatePostStream(input: GeneratePostInput) {
+  const context = buildContext(input)
+  const builder = getPromptBuilder(context.format)
+  const prompt = applyHook(builder(context), input.hook)
+
+  const stream = await generateCompletionStream(prompt.system, prompt.user)
+  return stream
+}
+
+export async function generateHooks(input: Omit<GeneratePostInput, "hook">) {
+  const context = buildContext(input)
+  const prompt = buildHooksPrompt(context)
+
+  const result = await generateCompletion(prompt.system, prompt.user, {
+    temperature: 0.8,
+  })
+
+  return result
+    .split("||")
+    .map((hook) => hook.trim().replace(/^[-•]\s*/, ""))
+    .filter((hook) => hook.length > 0)
+    .slice(0, 3)
+}
+
+export async function generateIdeas(
+  context: string,
+  count: number = 5
+): Promise<string[]> {
+  const system = `Tu es un stratège de contenu. À partir des informations fournies, génère des idées de publications pertinentes et authentiques.`
+
+  const user = `Voici le contexte de l'utilisateur :\n${context}\n\nGénère ${count} idées de publications LinkedIn authentiques, basées sur ses expériences et connaissances. Chaque idée doit être concrète et exploitable. Format : une idée par ligne, commençant par "- ".`
+
+  const result = await generateCompletion(system, user, {
+    temperature: 0.8,
+  })
+
+  return result
+    .split("\n")
+    .filter((line) => line.trim().startsWith("-"))
+    .map((line) => line.trim().replace(/^-\s*/, ""))
+}

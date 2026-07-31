@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Profile {
+  id            String  @id @default(cuid())
+  name          String
+  role          String?
+  domain        String?
+  location      String?
+  languages     String?
+  expertise     String?
+  objectives    String?
+  styleExamples String?
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  title     String
+  type      String
+  content   String
+  tags      String[]
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  name         String
+  description  String
+  technologies String[]
+  learnings    String?
+  createdAt    DateTime @default(now())
+}
+
+model Experience {
+  id        String   @id @default(cuid())
+  title     String
+  problem   String
+  solution  String
+  createdAt DateTime @default(now())
+}
+
+model ContentIdea {
+  id        String   @id @default(cuid())
+  title     String
+  source    String?
+  format    String
+  audience  String?
+  status    String   @default("idee")
+  createdAt DateTime @default(now())
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  ideaId      String?
+  platform    String    @default("facebook")
+  format      String    @default("storytelling-emotionnel")
+  content     String
+  status      String    @default("brouillon")
+  createdAt   DateTime  @default(now())
+  scheduledAt DateTime?
+  publishedAt DateTime?
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
