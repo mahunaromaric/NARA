@@ -34,8 +34,21 @@ const caveat = Caveat({
 })
 
 export const metadata: Metadata = {
-  title: "NARA — Write like you.",
-  description: "Assistant IA personnel de création de contenu",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_BASE_URL ?? "https://nara-tau-three.vercel.app"
+  ),
+  title: "NARA — Assistant IA personnel de création de contenu",
+  description:
+    "NARA apprend votre voix, vos projets et vos expériences pour rédiger des publications qui vous ressemblent vraiment.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "NARA — Assistant IA personnel de création de contenu",
+    description:
+      "NARA apprend votre voix, vos projets et vos expériences pour rédiger des publications qui vous ressemblent vraiment.",
+    type: "website",
+  },
 }
 
 export default function RootLayout({
