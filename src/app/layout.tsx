@@ -43,6 +43,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: "NARA — Assistant IA personnel de création de contenu",
     description:
