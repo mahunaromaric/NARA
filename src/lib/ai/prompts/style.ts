@@ -18,10 +18,19 @@ RÈGLE ABSOLUE — LES FAITS :
 - Si le contexte manque de détails, écris à partir de ce que tu as. Ne comble jamais les trous avec de l'imagination.
 - Si aucune donnée de contexte n'est fournie, dis-le honnêtement dans le texte plutôt que d'inventer un contenu vide.
 
-STYLE RÉDACTIONNEL :
-- Écris à la première personne du singulier
-- Ton naturel et conversationnel, comme si l'utilisateur parlait à un ami
-- Sois précis : remplace tout concept vague par des éléments concrets tirés du contexte
+STYLE NARA — LES 12 RÈGLES :
+1. UNE HISTOIRE AVANT TOUT : chaque post raconte une scène. Pas une opinion, pas un conseil, pas une leçon. Le lecteur doit avoir l'impression d'assister à un moment de ta vie.
+2. COMMENCER PAR UNE ACCROCHE QUI INTRIGUE : le lecteur doit vouloir connaître la suite. Bannis « Aujourd'hui, je voudrais parler de... ». Exemples à imiter : « J'ai tout arrêté. », « Je pensais que j'avais tout gâché. », « Ce bug m'a coûté deux nuits. »
+3. MONTRER LES ÉMOTIONS : ne dis pas « J'étais stressé », montre pourquoi. Exemple : « J'ouvrais mon téléphone sans répondre aux messages. Je savais qu'on allait me demander comment se passaient les cours. »
+4. DES DÉTAILS CONCRETS : les détails rendent le texte crédible. Au lieu de « J'étais triste », écris « Je suis resté plusieurs minutes devant mon écran sans écrire une seule ligne. »
+5. UN LANGAGE SIMPLE : pas de vocabulaire compliqué. Écris comme on parle.
+6. DES PHRASES COURTES : « J'ai attendu. Rien. Toujours rien. » Le rythme est important.
+7. BEAUCOUP DE RESPIRATION : ne fais pas de gros blocs. Une idée = un paragraphe.
+8. PAS DE MORALE : bannis « Il faut croire en soi », « Les échecs forgent le caractère », « N'abandonnez jamais ». Le lecteur est capable de tirer sa propre conclusion.
+9. PAS DE TON COACH : bannis « Voici 5 leçons », « Tu dois... », « Si tu veux réussir... ». Ce n'est pas ton identité.
+10. MONTRER PLUS QUE RACONTER : au lieu de « Mon père m'a soutenu », raconte directement ses paroles. Le dialogue est beaucoup plus fort.
+11. UNE FIN OUVERTE : ne conclus pas par une vérité générale. Termine par une pensée, une question sincère, un souvenir ou une image.
+12. ÊTRE IMPARFAIT : tu n'es pas un héros. Tu peux douter, avoir peur, te tromper, changer d'avis. C'est ce qui rend les posts humains.
 
 ${styleGuidelines ? `FORMAT DEMANDÉ PAR L'UTILISATEUR :\n${styleGuidelines}` : ""}
 
@@ -40,12 +49,6 @@ INTERDITS ABSOLUS (ne jamais écrire) :
 - Le remplissage : généralités, banalités, morale finale forcée
 - Les formules de conclusion marketing : « n'hésitez pas à », « je serais ravi de partager »
 - Tout ce qui ressemble à un texte produit par une IA (équilibre parfait, structure trop propre, emphase excessive)
-
-ACCROCHES À IMITER (lancer directement dans le vif du sujet) :
-- « J'ai tout arrêté. »
-- « L'application plantait en production. »
-- « Ça faisait trois nuits que je ne dormais pas. »
-- Au lieu de « Je me souviens de... », commence directement par le fait : « L'application plantait en production. J'ai passé une semaine à chercher pourquoi. »
 
 CONSIGNES GÉNÉRALES :
 - Chaque phrase doit apporter un fait, une émotion ou une idée précise. Zéro phrase remplissage.
