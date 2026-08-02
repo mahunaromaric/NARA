@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { generateHooks } from "@/lib/ai/generate"
+import { aiErrorFallback } from "@/lib/ai/client"
 import { buildKnowledgeDocuments } from "@/lib/ai/knowledge"
 import { prisma } from "@/lib/db/prisma"
 import { requireAuthApi } from "@/lib/auth"
@@ -69,9 +70,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ hooks })
   } catch (error) {
     console.error("Erreur de génération des hooks:", error)
+    const fallback = aiErrorFallback(error, "Erreur lors de la génération des hooks")
     return NextResponse.json(
-      { error: "Erreur lors de la génération des hooks" },
-      { status: 500 }
+      { error: fallback.error },
+      { status: fallback.status }
     )
   }
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { generatePost } from "@/lib/ai/generate"
+import { aiErrorFallback } from "@/lib/ai/client"
 import { buildKnowledgeDocuments } from "@/lib/ai/knowledge"
 import { prisma } from "@/lib/db/prisma"
 import { requireAuthApi } from "@/lib/auth"
@@ -70,9 +71,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ content })
   } catch (error) {
     console.error("Erreur de génération:", error)
+    const fallback = aiErrorFallback(error, "Erreur lors de la génération")
     return NextResponse.json(
-      { error: "Erreur lors de la génération" },
-      { status: 500 }
+      { error: fallback.error },
+      { status: fallback.status }
     )
   }
 }

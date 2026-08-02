@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { generateIdeas } from "@/lib/ai/generate"
+import { aiErrorFallback } from "@/lib/ai/client"
 import { buildKnowledgeDocuments } from "@/lib/ai/knowledge"
 import { prisma } from "@/lib/db/prisma"
 import { requireAuthApi } from "@/lib/auth"
@@ -66,9 +67,10 @@ export async function POST() {
     return NextResponse.json({ ideas: created })
   } catch (error) {
     console.error("Erreur de génération d'idées:", error)
+    const fallback = aiErrorFallback(error, "Erreur lors de la génération d'idées")
     return NextResponse.json(
-      { error: "Erreur lors de la génération d'idées" },
-      { status: 500 }
+      { error: fallback.error },
+      { status: fallback.status }
     )
   }
 }

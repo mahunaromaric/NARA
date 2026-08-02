@@ -6,6 +6,28 @@ interface ProviderConfig {
 
 const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile"
 
+export class AIError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = "AIError"
+    this.status = status
+  }
+}
+
+export function aiErrorFallback(error: unknown, genericMessage: string): {
+  error: string
+  status: number
+} {
+  if (error instanceof AIError && error.status === 429) {
+    return {
+      error: "Quota IA atteint pour le moment, réessayez dans quelques minutes.",
+      status: 429,
+    }
+  }
+  return { error: genericMessage, status: 500 }
+}
+
 function getConfig(): ProviderConfig {
   if (process.env.AI_PROVIDER === "openai-compatible") {
     return {
@@ -48,7 +70,7 @@ export async function generateCompletion(
 
   if (!response.ok) {
     const text = await response.text().catch(() => "")
-    throw new Error(`Erreur IA (${response.status}): ${text.slice(0, 300)}`)
+    throw new AIError(response.status, text.slice(0, 300))
   }
 
   const data = await response.json()
@@ -82,7 +104,7 @@ export async function* generateCompletionStream(
 
   if (!response.ok || !response.body) {
     const text = await response.text().catch(() => "")
-    throw new Error(`Erreur IA (${response.status}): ${text.slice(0, 300)}`)
+    throw new AIError(response.status, text.slice(0, 300))
   }
 
   const reader = response.body.getReader()
