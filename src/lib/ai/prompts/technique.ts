@@ -22,7 +22,9 @@ IDÉE : ${input.idea}
 ${sections ? `${sections}\n` : ""}
 CONSIGNES :
 - Utilise uniquement les technologies, projets et solutions listés dans le contexte. Aucune invention.
+- N'ajoute aucun outil, aucune pratique, aucun workflow, aucune version, aucun résultat qui n'est pas dans le contexte.
 - Si une commande ou un outil précis n'est pas dans le contexte, ne l'invente pas : décris la démarche à partir des faits connus.
+- Si un détail technique manque, dis-le honnêtement ou omets-le. Ne comble jamais un vide par une méthode plausible inventée.
 - Structure claire : contexte du problème → ce qui a été fait → résultat → ce que tu en retiens.
 - Sois concret et dense. Une phrase = une information utile.
 - Termine par une vraie question d'ouverture, pas une formule commerciale.`

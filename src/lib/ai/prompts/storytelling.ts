@@ -22,6 +22,7 @@ CONSIGNES :
 - Construis le récit exclusivement à partir des faits du contexte : projets, technologies, problèmes, solutions réels.
 - L'accroche doit être un fait précis, pas une phrase générique.
 - Ne mentionne ni chiffres, ni résultats, ni clients, ni témoignages qui ne sont pas dans le contexte.
+- Ne mets jamais de paroles dans la bouche d'une personne (collègues, clients, supérieurs) sans les paroles exactes du contexte.
 - La leçon doit découler naturellement des faits, sans morale forcée.
 - Sois authentique, direct, sans formule de conclusion marketing.`
 

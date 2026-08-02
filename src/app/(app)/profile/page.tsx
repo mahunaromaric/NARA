@@ -25,6 +25,7 @@ interface FormState {
   expertise: string
   objectives: string
   styleExamples: string
+  identity: string
 }
 
 const EMPTY: FormState = {
@@ -36,6 +37,7 @@ const EMPTY: FormState = {
   expertise: "",
   objectives: "",
   styleExamples: "",
+  identity: "",
 }
 
 export default function ProfilePage() {
@@ -58,6 +60,7 @@ export default function ProfilePage() {
             expertise: data.profile.expertise ?? "",
             objectives: data.profile.objectives ?? "",
             styleExamples: data.profile.styleExamples ?? "",
+            identity: data.profile.identity ?? "",
           })
         }
       })
@@ -134,6 +137,27 @@ export default function ProfilePage() {
           placeholder="Ce que tu veux accomplir avec NARA..."
           className="min-h-[100px]"
         />
+
+        <Card className="flex flex-col gap-3 p-5">
+          <div className="flex items-center gap-2">
+            <PenLine size={16} className="text-blue" />
+            <p className="font-display text-sm font-semibold text-ink">
+              Mon histoire
+            </p>
+          </div>
+          <p className="text-xs text-muted">
+            Raconte qui tu es : ton parcours, tes valeurs, tes expériences, tes
+            projets. NARA s'en sert pour écrire dans ta voix et s'appuyer sur
+            ton histoire réelle.
+          </p>
+          <Textarea
+            name="identity"
+            value={form.identity}
+            onChange={handleChange}
+            placeholder="Ton histoire, ce qui te définit..."
+            className="min-h-[200px] font-mono text-xs leading-relaxed"
+          />
+        </Card>
 
         <Card className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">

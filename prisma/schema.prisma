@@ -16,6 +16,7 @@ model Profile {
   expertise     String?
   objectives    String?
   styleExamples String?
+  identity      String?
 }
 
 model Document {

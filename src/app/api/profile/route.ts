@@ -25,6 +25,7 @@ export async function PUT(request: Request) {
     expertise,
     objectives,
     styleExamples,
+    identity,
   } = await request.json()
 
   if (!name?.trim()) {
@@ -45,6 +46,7 @@ export async function PUT(request: Request) {
     expertise,
     objectives,
     styleExamples,
+    identity,
   }
 
   const profile = existing

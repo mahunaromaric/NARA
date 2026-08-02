@@ -20,7 +20,7 @@ interface GeneratePostInput {
 
 const TEMPERATURE: Record<ContentFormat, number> = {
   "storytelling-emotionnel": 0.7,
-  technique: 0.4,
+  technique: 0.3,
   "storytelling-pro": 0.6,
 }
 
@@ -85,12 +85,18 @@ export async function generateIdeas(
   context: string,
   count: number = 5
 ): Promise<string[]> {
-  const system = `Tu es un stratège de contenu. À partir des informations fournies, génère des idées de publications pertinentes et authentiques.`
+  const system = `Tu es un stratège de contenu. À partir des informations fournies, génère des idées de publications pertinentes et authentiques.
+RÈGLE ABSOLUE : base-toi UNIQUEMENT sur les faits fournis (projets, expériences, compétences, portrait). N'invente jamais un projet, une technologie, un chiffre, un résultat ou une anecdote. Tout sujet hors des faits est ignoré.`
 
-  const user = `Voici le contexte de l'utilisateur :\n${context}\n\nGénère ${count} idées de publications LinkedIn authentiques, basées sur ses expériences et connaissances. Chaque idée doit être concrète et exploitable. Format : une idée par ligne, commençant par "- ".`
+  const user = `Voici le contexte de l'utilisateur :\n${context}\n\nGénère ${count} idées de publications LinkedIn authentiques, basées sur ses expériences et connaissances. Chaque idée doit être concrète et exploitable. Format : une idée par ligne, commençant par "- ".
+
+RÈGLES :
+- Utilise UNIQUEMENT les faits du contexte : projets, expériences, compétences. N'invente aucun projet, aucune technologie, aucun chiffre, aucun résultat, aucune anecdote.
+- Interdit les listes façon conseils (« Les 5 meilleures pratiques... », « Comment réussir... »).
+- Chaque idée part d'un fait réel du contexte et reste fidèle à qui est l'utilisateur.`
 
   const result = await generateCompletion(system, user, {
-    temperature: 0.8,
+    temperature: 0.7,
   })
 
   return result

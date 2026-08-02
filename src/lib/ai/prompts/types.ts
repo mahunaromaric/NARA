@@ -19,6 +19,7 @@ export interface GenerationContext {
     domain: string | null
     expertise: string | null
     objectives: string | null
+    identity: string | null
   } | null
   styleExamples?: string
   documents?: {

@@ -36,6 +36,7 @@ export async function POST() {
     const context = [
       `Profil : ${profile?.name ?? "Non renseigné"} — ${profile?.role ?? ""} dans ${profile?.domain ?? ""}`,
       profile?.expertise ? `Expertise : ${profile.expertise}` : "",
+      profile?.identity ? `Portrait de l'utilisateur : ${profile.identity}` : "",
       projects.length > 0
         ? `Projets : ${projects.map((p: { name: string; description: string; technologies: string[] }) => `${p.name} (${p.technologies.join(", ")}) : ${p.description}`).join(" | ")}`
         : "",
