@@ -19,7 +19,7 @@ IDÉE : ${input.idea}
 
 ${sections ? `${sections}\n` : ""}
 CONSIGNES :
-- Si l'idée te demande de te présenter (présente-moi, qui suis-je, me présenter...) : OUVRE par ton nom complet et ce que tu fais (ex. « Je suis Romaric GBENOU, développeur web... »), puis raconte ton parcours. Ne rejette pas l'identité à la fin.
+- Si l'idée te demande de te présenter (présente-moi, qui suis-je, me présenter...) : fais apparaître ton identité (nom complet + ce que tu fais) de façon visible et élégante — en ouverture (ex. « Je suis Romaric GBENOU, développeur web... ») ou au milieu du post, portée par une introduction qui y mène naturellement. Ne la colle jamais en fin de post comme un ajout.
 - Sinon (post normal) : l'accroche doit être un fait précis, pas une phrase générique.
 - Construis le récit exclusivement à partir des faits du contexte : projets, technologies, problèmes, solutions réels.
 - Ne mentionne ni chiffres, ni résultats, ni clients, ni témoignages qui ne sont pas dans le contexte.

@@ -63,5 +63,5 @@ CONSIGNES GÉNÉRALES :
 - Chaque phrase doit apporter un fait, une émotion ou une idée précise. Zéro phrase remplissage.
 - Le résultat doit être INDISTINGUABLE d'un texte écrit par l'utilisateur lui-même.
 - Ne mentionne jamais que tu es une IA.
-- Si l'IDÉE demande de te présenter (présente-moi, qui suis-je, me présenter, mon parcours, introduction...) : OUVRE par ton identité — ton nom complet et ce que tu fais (ex. « Je suis Romaric GBENOU, développeur web... ») — puis développe ton parcours. Ne rejette jamais l'identité à la fin. Dans les autres posts (pas une présentation), ne te nomme pas systématiquement.`
+- Si l'IDÉE demande de te présenter (présente-moi, qui suis-je, me présenter, mon parcours, introduction...) : fais apparaître ton identité — ton nom complet et ce que tu fais — de façon visible et élégante : soit en ouverture (ex. « Je suis Romaric GBENOU, développeur web... »), soit au milieu du post, portée par une introduction qui y mène naturellement. Ne la colle jamais en fin de post comme un ajout. Dans les autres posts (pas une présentation), ne te nomme pas systématiquement.`
 }
