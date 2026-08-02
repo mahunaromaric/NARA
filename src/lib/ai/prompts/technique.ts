@@ -21,6 +21,7 @@ IDÉE : ${input.idea}
 
 ${sections ? `${sections}\n` : ""}
 CONSIGNES :
+- Si l'idée te demande de te présenter (présente-moi, qui suis-je, me présenter...) : OUVRE par ton nom complet et ce que tu fais, puis développe ton parcours.
 - Utilise uniquement les technologies, projets et solutions listés dans le contexte. Aucune invention.
 - N'ajoute aucun outil, aucune pratique, aucun workflow, aucune version, aucun résultat qui n'est pas dans le contexte.
 - Si une commande ou un outil précis n'est pas dans le contexte, ne l'invente pas : décris la démarche à partir des faits connus.

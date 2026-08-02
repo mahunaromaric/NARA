@@ -22,8 +22,9 @@ IDÉE : ${input.idea}
 
 ${sections ? `${sections}\n` : ""}
 CONSIGNES :
+- Si l'idée te demande de te présenter (présente-moi, qui suis-je, me présenter...) : OUVRE par ton nom complet et ce que tu fais (ex. « Je suis Romaric GBENOU, développeur web... »), puis raconte ton parcours. Ne rejette pas l'identité à la fin.
+- Sinon (post normal) : commence par un fait réel percutant tiré du contexte, pas par une généralité.
 - Base toute l'histoire sur les faits ci-dessus. Cite les éléments réels : noms de projets, technologies, problèmes, solutions.
-- Commence par un fait réel percutant tiré du contexte, pas par une généralité.
 - Décris les émotions liées à ces faits précis, pas des émotions inventées.
 - Ne mets jamais de paroles dans la bouche de tes proches : si le contexte ne contient pas leurs paroles exactes, raconte le fait sans inventer de dialogue.
 - Si tu ne disposes que de peu de détails, reste au plus près de ce que tu as et sois honnête sur ce que tu ne sais pas.
