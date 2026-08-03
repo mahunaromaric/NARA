@@ -68,13 +68,13 @@ export default function PostsPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-10">
       <BackLink />
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           eyebrow="~ publications"
           title="Mes publications"
           description="Retrouve et gère les posts générés et enregistrés."
         />
-        <Button onClick={() => (window.location.href = "/create")} className="shrink-0">
+        <Button onClick={() => (window.location.href = "/create")} className="shrink-0 self-start">
           <span className="inline-flex items-center gap-1.5">
             <PenLine size={16} />
             Nouveau
@@ -109,7 +109,7 @@ export default function PostsPage() {
         <div className="flex flex-col gap-3">
           {posts.map((post) => (
             <Card key={post.id} className="flex flex-col gap-3 p-5">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-sans text-xs font-medium ${STATUS_STYLES[post.status] ?? STATUS_STYLES.brouillon}`}
@@ -123,7 +123,7 @@ export default function PostsPage() {
                     {FORMAT_LABELS[post.format] ?? post.format}
                   </span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   <select
                     value={post.status}
                     onChange={(e) => handleStatusChange(post.id, e.target.value)}
@@ -159,7 +159,7 @@ export default function PostsPage() {
               <p className="whitespace-pre-wrap text-sm text-ink2 line-clamp-5">
                 {post.content}
               </p>
-              <div className="flex items-center gap-4 border-t border-borderlight pt-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-borderlight pt-3">
                 <p className="font-mono text-xs text-slate">
                   Créé le {new Date(post.createdAt).toLocaleDateString("fr-FR")}
                 </p>

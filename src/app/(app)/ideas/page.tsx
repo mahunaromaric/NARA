@@ -60,7 +60,7 @@ export default function IdeasPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-10">
       <BackLink />
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           eyebrow="~ idées"
           title="Mes idées"
@@ -69,7 +69,7 @@ export default function IdeasPage() {
         <Button
           onClick={handleGenerate}
           disabled={generating}
-          className="shrink-0"
+          className="shrink-0 self-start"
         >
           {generating ? (
             <span className="inline-flex items-center gap-2">
@@ -115,11 +115,11 @@ export default function IdeasPage() {
                   {idea.status}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-t border-borderlight pt-3">
+              <div className="flex flex-col gap-3 border-t border-borderlight pt-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="font-mono text-xs text-slate">
                   {new Date(idea.createdAt).toLocaleDateString("fr-FR")}
                 </p>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {idea.status !== "utilisee" && (
                     <Link href={`/create?ideaId=${idea.id}`}>
                       <Button variant="outline" className="px-3 py-1.5 text-xs">
@@ -183,8 +183,8 @@ export default function IdeasPage() {
             {ideas
               .filter((i) => i.status === "archivee")
               .map((idea) => (
-                <Card key={idea.id} className="flex items-center justify-between gap-3 p-4">
-                  <p className="line-clamp-1 text-sm text-muted">{idea.title}</p>
+                <Card key={idea.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <p className="line-clamp-1 min-w-0 flex-1 text-sm text-muted">{idea.title}</p>
                   <div className="flex shrink-0 items-center gap-2">
                     <Button
                       variant="outline"
