@@ -1,10 +1,14 @@
+export type ProviderName = "gemini" | "groq"
+
 interface ProviderConfig {
+  name: ProviderName
   baseUrl: string
   apiKey: string
   model: string
 }
 
 const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile"
+const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
 
 export class AIError extends Error {
   status: number
@@ -27,6 +31,7 @@ export interface CompletionResult {
   content: string
   rateLimit: RateLimitInfo | null
   totalTokens: number | null
+  provider: ProviderName | null
 }
 
 export interface QuotaExceededInfo {
@@ -74,30 +79,57 @@ export function aiErrorFallback(error: unknown, genericMessage: string): {
   return { error: genericMessage, status: 500 }
 }
 
-function getConfig(): ProviderConfig {
-  if (process.env.AI_PROVIDER === "openai-compatible") {
-    return {
-      baseUrl: (process.env.OPENAI_COMPATIBLE_BASE_URL ?? "").replace(/\/+$/, ""),
-      apiKey: process.env.OPENAI_COMPATIBLE_API_KEY ?? "",
-      model: process.env.OPENAI_COMPATIBLE_MODEL ?? "",
-    }
-  }
-
+function geminiConfig(): ProviderConfig | null {
+  const apiKey = process.env.GEMINI_API_KEY
+  if (!apiKey) return null
   return {
+    name: "gemini",
+    baseUrl: (
+      process.env.GEMINI_BASE_URL ??
+      "https://generativelanguage.googleapis.com/v1beta/openai"
+    ).replace(/\/+$/, ""),
+    apiKey,
+    model: process.env.GEMINI_MODEL ?? GEMINI_DEFAULT_MODEL,
+  }
+}
+
+function groqConfig(): ProviderConfig | null {
+  const apiKey = process.env.GROQ_API_KEY
+  if (!apiKey) return null
+  return {
+    name: "groq",
     baseUrl: "https://api.groq.com/openai/v1",
-    apiKey: process.env.GROQ_API_KEY ?? "",
+    apiKey,
     model: GROQ_DEFAULT_MODEL,
   }
 }
 
-export async function generateCompletion(
+export function getProviders(): ProviderConfig[] {
+  const gemini = geminiConfig()
+  const groq = groqConfig()
+  const providers: ProviderConfig[] = []
+  if (process.env.AI_PRIMARY_PROVIDER === "groq") {
+    if (groq) providers.push(groq)
+    if (gemini) providers.push(gemini)
+  } else {
+    if (gemini) providers.push(gemini)
+    if (groq) providers.push(groq)
+  }
+  return providers
+}
+
+export function getPrimaryProviderName(): ProviderName | null {
+  return getProviders()[0]?.name ?? null
+}
+
+function buildRequest(
+  config: ProviderConfig,
   systemPrompt: string,
   userPrompt: string,
-  options?: { model?: string; temperature?: number; maxTokens?: number }
-): Promise<CompletionResult> {
-  const config = getConfig()
-
-  const response = await fetch(`${config.baseUrl}/chat/completions`, {
+  options?: { model?: string; temperature?: number; maxTokens?: number },
+  stream = false
+): RequestInit {
+  return {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -111,8 +143,21 @@ export async function generateCompletion(
       ],
       temperature: options?.temperature ?? 0.7,
       max_tokens: options?.maxTokens ?? 2048,
+      ...(stream ? { stream: true } : {}),
     }),
-  })
+  }
+}
+
+async function fetchCompletion(
+  config: ProviderConfig,
+  systemPrompt: string,
+  userPrompt: string,
+  options?: { model?: string; temperature?: number; maxTokens?: number }
+): Promise<CompletionResult> {
+  const response = await fetch(
+    `${config.baseUrl}/chat/completions`,
+    buildRequest(config, systemPrompt, userPrompt, options)
+  )
 
   if (!response.ok) {
     const text = await response.text().catch(() => "")
@@ -127,7 +172,35 @@ export async function generateCompletion(
     totalTokens: Number.isFinite(data.usage?.total_tokens)
       ? data.usage.total_tokens
       : null,
+    provider: config.name,
   }
+}
+
+export async function generateCompletion(
+  systemPrompt: string,
+  userPrompt: string,
+  options?: { model?: string; temperature?: number; maxTokens?: number }
+): Promise<CompletionResult> {
+  const providers = getProviders()
+  if (providers.length === 0) {
+    throw new AIError(500, "Aucun fournisseur IA configuré")
+  }
+
+  let lastError: unknown = null
+  for (let i = 0; i < providers.length; i++) {
+    try {
+      return await fetchCompletion(
+        providers[i],
+        systemPrompt,
+        userPrompt,
+        options
+      )
+    } catch (error) {
+      lastError = error
+      if (!(error instanceof AIError && error.status === 429)) throw error
+    }
+  }
+  throw lastError
 }
 
 export async function* generateCompletionStream(
@@ -135,32 +208,35 @@ export async function* generateCompletionStream(
   userPrompt: string,
   options?: { model?: string; temperature?: number; maxTokens?: number }
 ): AsyncGenerator<string> {
-  const config = getConfig()
-
-  const response = await fetch(`${config.baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${config.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: options?.model ?? config.model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      temperature: options?.temperature ?? 0.7,
-      max_tokens: options?.maxTokens ?? 2048,
-      stream: true,
-    }),
-  })
-
-  if (!response.ok || !response.body) {
-    const text = await response.text().catch(() => "")
-    throw new AIError(response.status, text.slice(0, 300))
+  const providers = getProviders()
+  if (providers.length === 0) {
+    throw new AIError(500, "Aucun fournisseur IA configuré")
   }
 
-  const reader = response.body.getReader()
+  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
+  for (let i = 0; i < providers.length; i++) {
+    const config = providers[i]
+    try {
+      const response = await fetch(
+        `${config.baseUrl}/chat/completions`,
+        buildRequest(config, systemPrompt, userPrompt, options, true)
+      )
+      if (!response.ok || !response.body) {
+        const text = await response.text().catch(() => "")
+        throw new AIError(response.status, text.slice(0, 300))
+      }
+      reader = response.body.getReader()
+      break
+    } catch (error) {
+      if (error instanceof AIError && error.status === 429) {
+        continue
+      }
+      throw error
+    }
+  }
+
+  if (!reader) throw new AIError(429, "Quota IA atteint sur tous les fournisseurs")
+
   const decoder = new TextDecoder()
   let buffer = ""
 

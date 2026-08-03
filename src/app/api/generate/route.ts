@@ -71,7 +71,11 @@ export async function POST(request: Request) {
     await recordAiUsage(result.totalTokens ?? 0)
     const quota = await getQuota(result.rateLimit)
 
-    return NextResponse.json({ content: result.content, quota })
+    return NextResponse.json({
+      content: result.content,
+      quota,
+      provider: result.provider,
+    })
   } catch (error) {
     console.error("Erreur de génération:", error)
     const fallback = await aiErrorResponse(error, "Erreur lors de la génération")

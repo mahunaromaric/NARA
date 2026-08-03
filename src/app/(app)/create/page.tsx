@@ -18,6 +18,7 @@ interface Quota {
   limitTokensPerMin?: number | null
   resetTokensPerMin?: string | null
   resetIn?: string | null
+  provider?: string | null
 }
 
 const FORMATS: { value: ContentFormat; label: string }[] = [
@@ -129,7 +130,7 @@ export default function CreatePage() {
       } else {
         setError(data.error ?? "Erreur lors de la génération des hooks")
       }
-      if (data.quota) setQuota(data.quota)
+      if (data.quota) setQuota({ ...data.quota, provider: data.provider ?? null })
     } catch {
       setError("Erreur de connexion")
     } finally {
@@ -155,7 +156,7 @@ export default function CreatePage() {
       } else {
         setError(data.error ?? "Erreur lors de la génération des hooks")
       }
-      if (data.quota) setQuota(data.quota)
+      if (data.quota) setQuota({ ...data.quota, provider: data.provider ?? null })
     } catch {
       setError("Erreur de connexion")
     } finally {
@@ -184,7 +185,7 @@ export default function CreatePage() {
       } else {
         setError(data.error ?? "Erreur lors de la génération")
       }
-      if (data.quota) setQuota(data.quota)
+      if (data.quota) setQuota({ ...data.quota, provider: data.provider ?? null })
     } catch {
       setError("Erreur de connexion")
     } finally {
@@ -264,6 +265,11 @@ export default function CreatePage() {
               {quota.usedToday.toLocaleString("fr-FR")} /{" "}
               {quota.limitToday.toLocaleString("fr-FR")} tokens
             </p>
+            {quota.provider && (
+              <p className="text-xs text-slate">
+                servi par {quota.provider === "groq" ? "Groq" : "Gemini"}
+              </p>
+            )}
             {quota.remainingTokensPerMin != null && (
               <p className="text-xs text-slate">
                 {quota.remainingTokensPerMin.toLocaleString("fr-FR")} /{" "}

@@ -2,11 +2,18 @@ import { Redis } from "@upstash/redis"
 import {
   AIError,
   aiErrorFallback,
+  getPrimaryProviderName,
   parseQuotaExceeded,
   type RateLimitInfo,
 } from "./client"
 
-export const DAILY_TOKEN_LIMIT = 100_000
+export function dailyTokenLimit(): number {
+  const provider = getPrimaryProviderName()
+  if (provider === "gemini") {
+    return Number(process.env.GEMINI_DAILY_TOKEN_LIMIT) || 1_000_000
+  }
+  return Number(process.env.GROQ_DAILY_TOKEN_LIMIT) || 100_000
+}
 
 const redis =
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
@@ -44,9 +51,9 @@ export async function syncAiUsage(used: number): Promise<void> {
 }
 
 export async function getAiUsage(): Promise<{ used: number; limit: number }> {
-  if (!redis) return { used: 0, limit: DAILY_TOKEN_LIMIT }
+  if (!redis) return { used: 0, limit: dailyTokenLimit() }
   const used = Number(await redis.get(todayKey())) || 0
-  return { used, limit: DAILY_TOKEN_LIMIT }
+  return { used, limit: dailyTokenLimit() }
 }
 
 export interface Quota {

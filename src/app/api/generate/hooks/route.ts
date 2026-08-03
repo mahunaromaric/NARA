@@ -70,7 +70,11 @@ export async function POST(request: Request) {
     await recordAiUsage(result.totalTokens ?? 0)
     const quota = await getQuota(result.rateLimit)
 
-    return NextResponse.json({ hooks: result.hooks, quota })
+    return NextResponse.json({
+      hooks: result.hooks,
+      quota,
+      provider: result.provider,
+    })
   } catch (error) {
     console.error("Erreur de génération des hooks:", error)
     const fallback = await aiErrorResponse(

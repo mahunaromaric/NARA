@@ -67,7 +67,11 @@ export async function POST() {
     await recordAiUsage(generated.totalTokens ?? 0)
     const quota = await getQuota(generated.rateLimit)
 
-    return NextResponse.json({ ideas: created, quota })
+    return NextResponse.json({
+      ideas: created,
+      quota,
+      provider: generated.provider,
+    })
   } catch (error) {
     console.error("Erreur de génération d'idées:", error)
     const fallback = await aiErrorResponse(
