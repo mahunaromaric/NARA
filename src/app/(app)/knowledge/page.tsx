@@ -220,6 +220,7 @@ export default function KnowledgePage() {
 
       {showForm && (
         <Card className="flex flex-col gap-4 p-6">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Input
               label="Titre"
@@ -258,6 +259,7 @@ export default function KnowledgePage() {
           <Button type="submit" disabled={saving} className="self-start">
             {saving ? "Ajout..." : "Ajouter le document"}
           </Button>
+          </form>
         </Card>
       )}
 
