@@ -270,10 +270,12 @@ export default function CreatePage() {
                 servi par {quota.provider === "groq" ? "Groq" : "Gemini"}
               </p>
             )}
-            {quota.remainingTokensPerMin != null && (
+            {quota.limitTokensPerMin != null &&
+              quota.limitTokensPerMin > 0 &&
+              quota.remainingTokensPerMin != null && (
               <p className="text-xs text-slate">
                 {quota.remainingTokensPerMin.toLocaleString("fr-FR")} /{" "}
-                {quota.limitTokensPerMin?.toLocaleString("fr-FR") ?? "?"} tokens
+                {quota.limitTokensPerMin.toLocaleString("fr-FR")} tokens
                 par minute
                 {quota.resetTokensPerMin
                   ? ` (réinit. dans ${quota.resetTokensPerMin})`
