@@ -15,6 +15,52 @@ export class AIError extends Error {
   }
 }
 
+export interface RateLimitInfo {
+  limitRequests: number | null
+  remainingRequests: number | null
+  limitTokens: number | null
+  remainingTokens: number | null
+  resetTokens: string | null
+}
+
+export interface CompletionResult {
+  content: string
+  rateLimit: RateLimitInfo | null
+  totalTokens: number | null
+}
+
+export interface QuotaExceededInfo {
+  used: number | null
+  limit: number | null
+  resetIn: string | null
+}
+
+export function parseQuotaExceeded(message: string): QuotaExceededInfo | null {
+  const usedMatch = message.match(/Used\s+(\d+)/)
+  const limitMatch = message.match(/Limit\s+(\d+)/)
+  const resetMatch = message.match(/try again in\s+([0-9.a-z]+)/)
+  if (!usedMatch && !limitMatch && !resetMatch) return null
+  return {
+    used: usedMatch ? Number(usedMatch[1]) : null,
+    limit: limitMatch ? Number(limitMatch[1]) : null,
+    resetIn: resetMatch ? resetMatch[1].replace(/[.\s]+$/, "") : null,
+  }
+}
+
+function parseRateLimit(headers: Headers): RateLimitInfo {
+  const num = (v: string | null): number | null => {
+    const n = Number(v)
+    return Number.isFinite(n) ? n : null
+  }
+  return {
+    limitRequests: num(headers.get("x-ratelimit-limit-requests")),
+    remainingRequests: num(headers.get("x-ratelimit-remaining-requests")),
+    limitTokens: num(headers.get("x-ratelimit-limit-tokens")),
+    remainingTokens: num(headers.get("x-ratelimit-remaining-tokens")),
+    resetTokens: headers.get("x-ratelimit-reset-tokens"),
+  }
+}
+
 export function aiErrorFallback(error: unknown, genericMessage: string): {
   error: string
   status: number
@@ -48,7 +94,7 @@ export async function generateCompletion(
   systemPrompt: string,
   userPrompt: string,
   options?: { model?: string; temperature?: number; maxTokens?: number }
-): Promise<string> {
+): Promise<CompletionResult> {
   const config = getConfig()
 
   const response = await fetch(`${config.baseUrl}/chat/completions`, {
@@ -73,8 +119,15 @@ export async function generateCompletion(
     throw new AIError(response.status, text.slice(0, 300))
   }
 
+  const rateLimit = parseRateLimit(response.headers)
   const data = await response.json()
-  return data.choices?.[0]?.message?.content ?? ""
+  return {
+    content: data.choices?.[0]?.message?.content ?? "",
+    rateLimit,
+    totalTokens: Number.isFinite(data.usage?.total_tokens)
+      ? data.usage.total_tokens
+      : null,
+  }
 }
 
 export async function* generateCompletionStream(

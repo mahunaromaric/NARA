@@ -1,4 +1,4 @@
-import { generateCompletion, generateCompletionStream } from "./client"
+import { generateCompletion, generateCompletionStream, type CompletionResult } from "./client"
 import { getPromptBuilder } from "./prompts"
 import { buildHooksPrompt } from "./prompts/hooks"
 import type { GenerationContext, BuiltPrompt } from "./prompts/types"
@@ -51,10 +51,10 @@ export async function generatePost(input: GeneratePostInput) {
   const builder = getPromptBuilder(context.format)
   const prompt = applyHook(builder(context), input.hook)
 
-  const content = await generateCompletion(prompt.system, prompt.user, {
+  const result = await generateCompletion(prompt.system, prompt.user, {
     temperature: TEMPERATURE[context.format],
   })
-  return content
+  return result
 }
 
 export async function generatePostStream(input: GeneratePostInput) {
@@ -74,17 +74,20 @@ export async function generateHooks(input: Omit<GeneratePostInput, "hook">) {
     temperature: 0.8,
   })
 
-  return result
-    .split("||")
-    .map((hook) => hook.trim().replace(/^[-•]\s*/, ""))
-    .filter((hook) => hook.length > 0)
-    .slice(0, 3)
+  return {
+    ...result,
+    hooks: result.content
+      .split("||")
+      .map((hook) => hook.trim().replace(/^[-•]\s*/, ""))
+      .filter((hook) => hook.length > 0)
+      .slice(0, 3),
+  }
 }
 
 export async function generateIdeas(
   context: string,
   count: number = 5
-): Promise<string[]> {
+): Promise<CompletionResult & { ideas: string[] }> {
   const system = `Tu es un stratège de contenu. À partir des informations fournies, génère des idées de publications pertinentes et authentiques.
 RÈGLE ABSOLUE : base-toi UNIQUEMENT sur les faits fournis (projets, expériences, compétences, portrait). N'invente jamais un projet, une technologie, un chiffre, un résultat ou une anecdote. Tout sujet hors des faits est ignoré.`
 
@@ -99,8 +102,11 @@ RÈGLES :
     temperature: 0.7,
   })
 
-  return result
-    .split("\n")
-    .filter((line) => line.trim().startsWith("-"))
-    .map((line) => line.trim().replace(/^-\s*/, ""))
+  return {
+    ...result,
+    ideas: result.content
+      .split("\n")
+      .filter((line) => line.trim().startsWith("-"))
+      .map((line) => line.trim().replace(/^-\s*/, "")),
+  }
 }

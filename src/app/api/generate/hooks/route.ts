@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { generateHooks } from "@/lib/ai/generate"
-import { aiErrorFallback } from "@/lib/ai/client"
 import { buildKnowledgeDocuments } from "@/lib/ai/knowledge"
+import { aiErrorResponse, getQuota, recordAiUsage } from "@/lib/ai/usage"
 import { prisma } from "@/lib/db/prisma"
 import { requireAuthApi } from "@/lib/auth"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
         : [],
     ])
 
-    const hooks = await generateHooks({
+    const result = await generateHooks({
       idea,
       format: safeFormat,
       platform: safePlatform,
@@ -67,12 +67,18 @@ export async function POST(request: Request) {
       documents: buildKnowledgeDocuments(documents, selectedDocs),
     })
 
-    return NextResponse.json({ hooks })
+    await recordAiUsage(result.totalTokens ?? 0)
+    const quota = await getQuota(result.rateLimit)
+
+    return NextResponse.json({ hooks: result.hooks, quota })
   } catch (error) {
     console.error("Erreur de génération des hooks:", error)
-    const fallback = aiErrorFallback(error, "Erreur lors de la génération des hooks")
+    const fallback = await aiErrorResponse(
+      error,
+      "Erreur lors de la génération des hooks"
+    )
     return NextResponse.json(
-      { error: fallback.error },
+      { error: fallback.error, quota: fallback.quota ?? undefined },
       { status: fallback.status }
     )
   }

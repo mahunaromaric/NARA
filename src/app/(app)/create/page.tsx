@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { PenLine, RefreshCw, Check, Pencil, Save, CheckCheck, BookOpen } from "lucide-react"
+import { PenLine, RefreshCw, Check, Pencil, Save, CheckCheck, BookOpen, Gauge } from "lucide-react"
 import type { Project, Experience, Document } from "@prisma/client"
 import type { ContentFormat, Platform } from "@/types"
 import { Button } from "@/components/ui/Button"
@@ -10,6 +10,15 @@ import { PageHeader } from "@/components/ui/PageHeader"
 import { Input, Select, Textarea } from "@/components/ui/Field"
 import { Card } from "@/components/ui/Card"
 import { BackLink } from "@/components/ui/BackLink"
+
+interface Quota {
+  usedToday: number
+  limitToday: number
+  remainingTokensPerMin?: number | null
+  limitTokensPerMin?: number | null
+  resetTokensPerMin?: string | null
+  resetIn?: string | null
+}
 
 const FORMATS: { value: ContentFormat; label: string }[] = [
   { value: "storytelling-emotionnel", label: "Storytelling émotionnel" },
@@ -42,6 +51,7 @@ export default function CreatePage() {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState("")
   const [ideaId, setIdeaId] = useState<string | null>(null)
+  const [quota, setQuota] = useState<Quota | null>(null)
 
   const [projects, setProjects] = useState<Project[]>([])
   const [experiences, setExperiences] = useState<Experience[]>([])
@@ -51,6 +61,13 @@ export default function CreatePage() {
   useEffect(() => {
     const paramIdeaId = new URLSearchParams(window.location.search).get("ideaId")
     if (paramIdeaId) setIdeaId(paramIdeaId)
+
+    fetch("/api/ai/usage")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => {
+        if (d) setQuota({ usedToday: d.usedToday, limitToday: d.limitToday })
+      })
+      .catch(() => {})
 
     Promise.all([
       fetch("/api/projects").then((res) => res.json()),
@@ -112,6 +129,7 @@ export default function CreatePage() {
       } else {
         setError(data.error ?? "Erreur lors de la génération des hooks")
       }
+      if (data.quota) setQuota(data.quota)
     } catch {
       setError("Erreur de connexion")
     } finally {
@@ -137,6 +155,7 @@ export default function CreatePage() {
       } else {
         setError(data.error ?? "Erreur lors de la génération des hooks")
       }
+      if (data.quota) setQuota(data.quota)
     } catch {
       setError("Erreur de connexion")
     } finally {
@@ -165,6 +184,7 @@ export default function CreatePage() {
       } else {
         setError(data.error ?? "Erreur lors de la génération")
       }
+      if (data.quota) setQuota(data.quota)
     } catch {
       setError("Erreur de connexion")
     } finally {
@@ -230,6 +250,57 @@ export default function CreatePage() {
         title="Créer un contenu"
         description="Donne une idée à NARA, choisis l'accroche, puis laisse-le rédiger la publication."
       />
+
+      {quota && (
+        <Card className="flex flex-col gap-2 p-4">
+          <div className="flex items-center gap-2">
+            <Gauge size={15} className="shrink-0 text-blue" />
+            <p className="font-mono text-xs uppercase tracking-widest text-blue">
+              ~ quota IA du jour
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-ink2">
+              {quota.usedToday.toLocaleString("fr-FR")} /{" "}
+              {quota.limitToday.toLocaleString("fr-FR")} tokens
+            </p>
+            {quota.remainingTokensPerMin != null && (
+              <p className="text-xs text-slate">
+                {quota.remainingTokensPerMin.toLocaleString("fr-FR")} /{" "}
+                {quota.limitTokensPerMin?.toLocaleString("fr-FR") ?? "?"} tokens
+                par minute
+                {quota.resetTokensPerMin
+                  ? ` (réinit. dans ${quota.resetTokensPerMin})`
+                  : ""}
+              </p>
+            )}
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-borderlight">
+            <div
+              className={`h-full rounded-full transition-all ${
+                quota.usedToday / quota.limitToday > 0.8
+                  ? "bg-red-500"
+                  : quota.usedToday / quota.limitToday > 0.5
+                    ? "bg-orange"
+                    : "bg-blue"
+              }`}
+              style={{
+                width: `${Math.min(
+                  100,
+                  (quota.usedToday / quota.limitToday) * 100
+                )}%`,
+              }}
+            />
+          </div>
+          {quota.usedToday / quota.limitToday > 0.8 && (
+            <p className="text-xs text-red-500">
+              {quota.resetIn
+                ? `Quota IA presque épuisé : réessaie dans environ ${quota.resetIn}.`
+                : "Quota quotidien presque épuisé : le quota se réinitialise à minuit UTC."}
+            </p>
+          )}
+        </Card>
+      )}
 
       <form onSubmit={handleGenerateHooks} className="flex flex-col gap-5">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

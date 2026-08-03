@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { generatePost } from "@/lib/ai/generate"
-import { aiErrorFallback } from "@/lib/ai/client"
 import { buildKnowledgeDocuments } from "@/lib/ai/knowledge"
+import { aiErrorResponse, getQuota, recordAiUsage } from "@/lib/ai/usage"
 import { prisma } from "@/lib/db/prisma"
 import { requireAuthApi } from "@/lib/auth"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
         : [],
     ])
 
-    const content = await generatePost({
+    const result = await generatePost({
       idea,
       format: safeFormat,
       platform: safePlatform,
@@ -68,12 +68,15 @@ export async function POST(request: Request) {
       hook: typeof hook === "string" ? hook : undefined,
     })
 
-    return NextResponse.json({ content })
+    await recordAiUsage(result.totalTokens ?? 0)
+    const quota = await getQuota(result.rateLimit)
+
+    return NextResponse.json({ content: result.content, quota })
   } catch (error) {
     console.error("Erreur de génération:", error)
-    const fallback = aiErrorFallback(error, "Erreur lors de la génération")
+    const fallback = await aiErrorResponse(error, "Erreur lors de la génération")
     return NextResponse.json(
-      { error: fallback.error },
+      { error: fallback.error, quota: fallback.quota ?? undefined },
       { status: fallback.status }
     )
   }

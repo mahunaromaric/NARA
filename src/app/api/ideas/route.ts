@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { generateIdeas } from "@/lib/ai/generate"
-import { aiErrorFallback } from "@/lib/ai/client"
 import { buildKnowledgeDocuments } from "@/lib/ai/knowledge"
+import { aiErrorResponse, getQuota, recordAiUsage } from "@/lib/ai/usage"
 import { prisma } from "@/lib/db/prisma"
 import { requireAuthApi } from "@/lib/auth"
 
@@ -57,19 +57,25 @@ export async function POST() {
     )
 
     const created = await Promise.all(
-      generated.map((title) =>
+      generated.ideas.map((title) =>
         prisma.contentIdea.create({
           data: { title, format: "storytelling-emotionnel" },
         })
       )
     )
 
-    return NextResponse.json({ ideas: created })
+    await recordAiUsage(generated.totalTokens ?? 0)
+    const quota = await getQuota(generated.rateLimit)
+
+    return NextResponse.json({ ideas: created, quota })
   } catch (error) {
     console.error("Erreur de génération d'idées:", error)
-    const fallback = aiErrorFallback(error, "Erreur lors de la génération d'idées")
+    const fallback = await aiErrorResponse(
+      error,
+      "Erreur lors de la génération d'idées"
+    )
     return NextResponse.json(
-      { error: fallback.error },
+      { error: fallback.error, quota: fallback.quota ?? undefined },
       { status: fallback.status }
     )
   }
