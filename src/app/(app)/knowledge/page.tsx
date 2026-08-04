@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import type { Document } from "@prisma/client"
-import { Plus, Trash2, X, FolderOpen, FileUp } from "lucide-react"
+import { Plus, Trash2, X, FolderOpen, FileUp, Eye, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Input, Select, Textarea } from "@/components/ui/Field"
@@ -37,9 +37,39 @@ export default function KnowledgePage() {
     tags: "",
   })
 
+  const [selectedDoc, setSelectedDoc] = useState<Document | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editForm, setEditForm] = useState({
+    title: "",
+    type: "note",
+    content: "",
+    tags: "",
+  })
+
   useEffect(() => {
     loadDocuments()
   }, [])
+
+  useEffect(() => {
+    if (!selectedDoc) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setSelectedDoc(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [selectedDoc])
+
+  function openDoc(doc: Document) {
+    setSelectedDoc(doc)
+    setEditing(false)
+    setEditForm({
+      title: doc.title,
+      type: doc.type,
+      content: doc.content,
+      tags: doc.tags.join(", "),
+    })
+  }
 
   async function loadDocuments() {
     const res = await fetch("/api/knowledge")
@@ -75,6 +105,32 @@ export default function KnowledgePage() {
   async function handleDelete(id: string) {
     await fetch(`/api/knowledge?id=${id}`, { method: "DELETE" })
     await loadDocuments()
+  }
+
+  function handleEditChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) {
+    setEditForm({ ...editForm, [e.target.name]: e.target.value })
+  }
+
+  async function handleSaveEdit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!selectedDoc) return
+    setSavingEdit(true)
+
+    const res = await fetch("/api/knowledge", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: selectedDoc.id, ...editForm }),
+    })
+
+    setSavingEdit(false)
+    if (res.ok) {
+      await loadDocuments()
+      const updated = await res.json()
+      setSelectedDoc(updated.document)
+      setEditing(false)
+    }
   }
 
   async function saveImportedDocuments(docs: ImportedDocument[]) {
@@ -293,14 +349,32 @@ export default function KnowledgePage() {
                     </p>
                   </div>
                   <Button
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      openDoc(doc)
+                    }}
+                    className="flex items-center gap-1.5 p-1.5 text-sm"
+                  >
+                    <Eye size={15} />
+                  </Button>
+                  <Button
                     variant="danger"
-                    onClick={() => handleDelete(doc.id)}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleDelete(doc.id)
+                    }}
                     className="flex items-center gap-1.5 p-1.5 text-sm"
                   >
                     <Trash2 size={15} />
                   </Button>
                 </div>
-                <p className="text-sm text-ink2 line-clamp-3">{doc.content}</p>
+                <p
+                  onClick={() => openDoc(doc)}
+                  className="cursor-pointer whitespace-pre-wrap text-sm text-ink2 line-clamp-3"
+                >
+                  {doc.content}
+                </p>
                 {doc.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {doc.tags.map((tag) => (
@@ -318,6 +392,135 @@ export default function KnowledgePage() {
           </div>
         )}
       </div>
+
+      {selectedDoc && (
+        <div
+          onClick={() => setSelectedDoc(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+        >
+          <Card
+            className="flex max-h-[90vh] w-full max-w-2xl flex-col gap-4 p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {editing ? (
+              <form onSubmit={handleSaveEdit} className="flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-mono text-xs uppercase tracking-widest text-blue">
+                    ~ modifier le document
+                  </p>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setEditing(false)
+                    }}
+                    className="flex items-center gap-1.5 p-1.5 text-sm"
+                  >
+                    <X size={15} />
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <Input
+                    label="Titre"
+                    name="title"
+                    value={editForm.title}
+                    onChange={handleEditChange}
+                    required
+                  />
+                  <Select
+                    label="Type"
+                    name="type"
+                    value={editForm.type}
+                    onChange={handleEditChange}
+                  >
+                    {TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <Textarea
+                  label="Contenu"
+                  name="content"
+                  value={editForm.content}
+                  onChange={handleEditChange}
+                  required
+                  className="min-h-[150px]"
+                />
+                <Input
+                  label="Tags"
+                  name="tags"
+                  value={editForm.tags}
+                  onChange={handleEditChange}
+                  placeholder="react, backend, carrière... (séparés par des virgules)"
+                />
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-borderlight pt-3">
+                  <Button
+                    type="submit"
+                    disabled={savingEdit}
+                    className="flex items-center gap-1.5"
+                  >
+                    <Pencil size={15} />
+                    {savingEdit ? "Enregistrement..." : "Enregistrer"}
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-sans text-xs font-medium ${TYPE_STYLES[selectedDoc.type] ?? TYPE_STYLES.autre}`}
+                  >
+                    {selectedDoc.type}
+                  </span>
+                  <h3 className="font-display font-semibold text-ink">
+                    {selectedDoc.title}
+                  </h3>
+                </div>
+                <div className="overflow-y-auto rounded-lg border border-borderlight bg-zinc-50 p-4">
+                  <p className="whitespace-pre-wrap text-sm text-ink2">
+                    {selectedDoc.content}
+                  </p>
+                </div>
+                {selectedDoc.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedDoc.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-bluelight px-2.5 py-0.5 font-sans text-xs text-bluedark"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-borderlight pt-3">
+                  <Button
+                    onClick={() => setEditing(true)}
+                    className="flex items-center gap-1.5"
+                  >
+                    <Pencil size={15} />
+                    Modifier
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setSelectedDoc(null)
+                    }}
+                    className="flex items-center gap-1.5"
+                  >
+                    <X size={15} />
+                    Fermer
+                  </Button>
+                </div>
+              </>
+            )}
+          </Card>
+        </div>
+      )}
     </div>
   )
 }

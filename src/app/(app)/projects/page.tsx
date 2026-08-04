@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import type { Project } from "@prisma/client"
-import { FolderKanban, Trash2 } from "lucide-react"
+import { FolderKanban, Trash2, Eye, Pencil, X } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Input, Textarea } from "@/components/ui/Field"
@@ -21,9 +21,39 @@ export default function ProjectsPage() {
     learnings: "",
   })
 
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editForm, setEditForm] = useState({
+    name: "",
+    description: "",
+    technologies: "",
+    learnings: "",
+  })
+
   useEffect(() => {
     loadProjects()
   }, [])
+
+  useEffect(() => {
+    if (!selectedProject) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setSelectedProject(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [selectedProject])
+
+  function openProject(project: Project) {
+    setSelectedProject(project)
+    setEditing(false)
+    setEditForm({
+      name: project.name,
+      description: project.description,
+      technologies: project.technologies.join(", "),
+      learnings: project.learnings ?? "",
+    })
+  }
 
   async function loadProjects() {
     const res = await fetch("/api/projects")
@@ -63,6 +93,32 @@ export default function ProjectsPage() {
   async function handleDelete(id: string) {
     await fetch(`/api/projects?id=${id}`, { method: "DELETE" })
     await loadProjects()
+  }
+
+  function handleEditChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) {
+    setEditForm({ ...editForm, [e.target.name]: e.target.value })
+  }
+
+  async function handleSaveEdit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!selectedProject) return
+    setSavingEdit(true)
+
+    const res = await fetch("/api/projects", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: selectedProject.id, ...editForm }),
+    })
+
+    setSavingEdit(false)
+    if (res.ok) {
+      const updated = await res.json()
+      setSelectedProject(updated.project)
+      setEditing(false)
+      await loadProjects()
+    }
   }
 
   return (
@@ -135,14 +191,32 @@ export default function ProjectsPage() {
                     </h3>
                   </div>
                   <Button
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      openProject(project)
+                    }}
+                    className="flex items-center gap-1.5 p-1.5 text-sm"
+                  >
+                    <Eye size={15} />
+                  </Button>
+                  <Button
                     variant="danger"
-                    onClick={() => handleDelete(project.id)}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleDelete(project.id)
+                    }}
                     className="flex items-center gap-1.5 p-1.5 text-sm"
                   >
                     <Trash2 size={15} />
                   </Button>
                 </div>
-                <p className="text-sm text-ink2">{project.description}</p>
+                <p
+                  onClick={() => openProject(project)}
+                  className="cursor-pointer whitespace-pre-wrap text-sm text-ink2"
+                >
+                  {project.description}
+                </p>
                 {project.technologies.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {project.technologies.map((tech) => (
@@ -156,7 +230,7 @@ export default function ProjectsPage() {
                   </div>
                 )}
                 {project.learnings && (
-                  <p className="text-sm text-muted">
+                  <p className="whitespace-pre-wrap text-sm text-muted">
                     <span className="font-medium text-ink2">Apprentissages :</span>{" "}
                     {project.learnings}
                   </p>
@@ -166,6 +240,132 @@ export default function ProjectsPage() {
           </div>
         )}
       </div>
+
+      {selectedProject && (
+        <div
+          onClick={() => setSelectedProject(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+        >
+          <Card
+            className="flex max-h-[90vh] w-full max-w-2xl flex-col gap-4 p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {editing ? (
+              <form onSubmit={handleSaveEdit} className="flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-mono text-xs uppercase tracking-widest text-blue">
+                    ~ modifier le projet
+                  </p>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setEditing(false)
+                    }}
+                    className="flex items-center gap-1.5 p-1.5 text-sm"
+                  >
+                    <X size={15} />
+                  </Button>
+                </div>
+                <Input
+                  label="Nom du projet"
+                  name="name"
+                  value={editForm.name}
+                  onChange={handleEditChange}
+                  required
+                />
+                <Textarea
+                  label="Description"
+                  name="description"
+                  value={editForm.description}
+                  onChange={handleEditChange}
+                  required
+                  className="min-h-[80px]"
+                />
+                <Input
+                  label="Technologies"
+                  name="technologies"
+                  value={editForm.technologies}
+                  onChange={handleEditChange}
+                  placeholder="React, Node.js, PostgreSQL... (séparées par des virgules)"
+                />
+                <Textarea
+                  label="Apprentissages"
+                  name="learnings"
+                  value={editForm.learnings}
+                  onChange={handleEditChange}
+                  className="min-h-[80px]"
+                />
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-borderlight pt-3">
+                  <Button
+                    type="submit"
+                    disabled={savingEdit}
+                    className="flex items-center gap-1.5"
+                  >
+                    <Pencil size={15} />
+                    {savingEdit ? "Enregistrement..." : "Enregistrer"}
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <div className="flex items-center gap-2.5">
+                  <FolderKanban size={18} className="shrink-0 text-blue" />
+                  <h3 className="font-display font-semibold text-ink">
+                    {selectedProject.name}
+                  </h3>
+                </div>
+                <div className="flex flex-col gap-4 overflow-y-auto rounded-lg border border-borderlight bg-zinc-50 p-4">
+                  <p className="whitespace-pre-wrap text-sm text-ink2">
+                    {selectedProject.description}
+                  </p>
+                  {selectedProject.technologies.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedProject.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full bg-bluelight px-2.5 py-0.5 font-sans text-xs text-bluedark"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {selectedProject.learnings && (
+                    <p className="whitespace-pre-wrap text-sm text-muted">
+                      <span className="font-medium text-ink2">
+                        Apprentissages :
+                      </span>{" "}
+                      {selectedProject.learnings}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-borderlight pt-3">
+                  <Button
+                    onClick={() => setEditing(true)}
+                    className="flex items-center gap-1.5"
+                  >
+                    <Pencil size={15} />
+                    Modifier
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setSelectedProject(null)
+                    }}
+                    className="flex items-center gap-1.5"
+                  >
+                    <X size={15} />
+                    Fermer
+                  </Button>
+                </div>
+              </>
+            )}
+          </Card>
+        </div>
+      )}
     </div>
   )
 }

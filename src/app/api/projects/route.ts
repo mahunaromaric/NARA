@@ -58,3 +58,42 @@ export async function DELETE(request: Request) {
   await prisma.project.delete({ where: { id } })
   return NextResponse.json({ ok: true })
 }
+
+export async function PATCH(request: Request) {
+  if (!(await requireAuthApi())) {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+  }
+
+  const { id, name, description, technologies, learnings } =
+    await request.json()
+
+  if (!id) {
+    return NextResponse.json({ error: "L'id est requis" }, { status: 400 })
+  }
+
+  if (!name?.trim() || !description?.trim()) {
+    return NextResponse.json(
+      { error: "Le nom et la description sont requis" },
+      { status: 400 }
+    )
+  }
+
+  try {
+    const project = await prisma.project.update({
+      where: { id },
+      data: {
+        name,
+        description,
+        technologies:
+          typeof technologies === "string"
+            ? technologies.split(",").map((t: string) => t.trim()).filter(Boolean)
+            : (technologies ?? []),
+        learnings,
+      },
+    })
+
+    return NextResponse.json({ project })
+  } catch {
+    return NextResponse.json({ error: "Projet introuvable" }, { status: 404 })
+  }
+}
