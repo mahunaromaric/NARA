@@ -1,7 +1,10 @@
 export type ProviderName = "gemini" | "groq"
 
+type ProviderKind = "native" | "openai"
+
 interface ProviderConfig {
   name: ProviderName
+  kind: ProviderKind
   baseUrl: string
   apiKey: string
   model: string
@@ -9,6 +12,8 @@ interface ProviderConfig {
 
 const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile"
 const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
+const GEMINI_DEFAULT_MAX_TOKENS = 8192
+const GROQ_DEFAULT_MAX_TOKENS = 4096
 
 export class AIError extends Error {
   status: number
@@ -84,10 +89,8 @@ function geminiConfig(): ProviderConfig | null {
   if (!apiKey) return null
   return {
     name: "gemini",
-    baseUrl: (
-      process.env.GEMINI_BASE_URL ??
-      "https://generativelanguage.googleapis.com/v1beta/openai"
-    ).replace(/\/+$/, ""),
+    kind: "native",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta",
     apiKey,
     model: process.env.GEMINI_MODEL ?? GEMINI_DEFAULT_MODEL,
   }
@@ -98,6 +101,7 @@ function groqConfig(): ProviderConfig | null {
   if (!apiKey) return null
   return {
     name: "groq",
+    kind: "openai",
     baseUrl: "https://api.groq.com/openai/v1",
     apiKey,
     model: GROQ_DEFAULT_MODEL,
@@ -122,14 +126,46 @@ export function getPrimaryProviderName(): ProviderName | null {
   return getProviders()[0]?.name ?? null
 }
 
-function buildRequest(
+async function callNative(
   config: ProviderConfig,
   systemPrompt: string,
   userPrompt: string,
   options?: { model?: string; temperature?: number; maxTokens?: number },
   stream = false
-): RequestInit {
-  return {
+): Promise<Response> {
+  const model = options?.model ?? config.model
+  return fetch(
+    `${config.baseUrl}/models/${model}:generateContent${
+      stream ? "?alt=sse" : ""
+    }`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": config.apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: options?.temperature ?? 0.7,
+          maxOutputTokens:
+            options?.maxTokens ?? GEMINI_DEFAULT_MAX_TOKENS,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      }),
+    }
+  )
+}
+
+async function callOpenAI(
+  config: ProviderConfig,
+  systemPrompt: string,
+  userPrompt: string,
+  options?: { model?: string; temperature?: number; maxTokens?: number },
+  stream = false
+): Promise<Response> {
+  return fetch(`${config.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -142,10 +178,22 @@ function buildRequest(
         { role: "user", content: userPrompt },
       ],
       temperature: options?.temperature ?? 0.7,
-      max_tokens: options?.maxTokens ?? 2048,
+      max_tokens: options?.maxTokens ?? GROQ_DEFAULT_MAX_TOKENS,
       ...(stream ? { stream: true } : {}),
     }),
-  }
+  })
+}
+
+function callProvider(
+  config: ProviderConfig,
+  systemPrompt: string,
+  userPrompt: string,
+  options?: { model?: string; temperature?: number; maxTokens?: number },
+  stream = false
+): Promise<Response> {
+  return config.kind === "native"
+    ? callNative(config, systemPrompt, userPrompt, options, stream)
+    : callOpenAI(config, systemPrompt, userPrompt, options, stream)
 }
 
 async function fetchCompletion(
@@ -154,10 +202,7 @@ async function fetchCompletion(
   userPrompt: string,
   options?: { model?: string; temperature?: number; maxTokens?: number }
 ): Promise<CompletionResult> {
-  const response = await fetch(
-    `${config.baseUrl}/chat/completions`,
-    buildRequest(config, systemPrompt, userPrompt, options)
-  )
+  const response = await callProvider(config, systemPrompt, userPrompt, options)
 
   if (!response.ok) {
     const text = await response.text().catch(() => "")
@@ -166,6 +211,22 @@ async function fetchCompletion(
 
   const rateLimit = parseRateLimit(response.headers)
   const data = await response.json()
+
+  if (config.kind === "native") {
+    const parts =
+      data?.candidates?.[0]?.content?.parts?.map(
+        (p: { text?: string }) => p.text ?? ""
+      ) ?? []
+    return {
+      content: parts.join(""),
+      rateLimit,
+      totalTokens: Number.isFinite(data?.usageMetadata?.totalTokenCount)
+        ? data.usageMetadata.totalTokenCount
+        : null,
+      provider: config.name,
+    }
+  }
+
   return {
     content: data.choices?.[0]?.message?.content ?? "",
     rateLimit,
@@ -213,30 +274,50 @@ export async function* generateCompletionStream(
     throw new AIError(500, "Aucun fournisseur IA configuré")
   }
 
-  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
-  for (let i = 0; i < providers.length; i++) {
-    const config = providers[i]
+  let providerIndex = 0
+  let response: Response | null = null
+  while (providerIndex < providers.length) {
+    const config = providers[providerIndex]
     try {
-      const response = await fetch(
-        `${config.baseUrl}/chat/completions`,
-        buildRequest(config, systemPrompt, userPrompt, options, true)
+      const res = await callProvider(
+        config,
+        systemPrompt,
+        userPrompt,
+        options,
+        true
       )
-      if (!response.ok || !response.body) {
-        const text = await response.text().catch(() => "")
-        throw new AIError(response.status, text.slice(0, 300))
+      if (!res.ok || !res.body) {
+        const text = await res.text().catch(() => "")
+        throw new AIError(res.status, text.slice(0, 300))
       }
-      reader = response.body.getReader()
+      response = res
       break
     } catch (error) {
       if (error instanceof AIError && error.status === 429) {
+        providerIndex++
         continue
       }
       throw error
     }
   }
 
-  if (!reader) throw new AIError(429, "Quota IA atteint sur tous les fournisseurs")
+  if (!response || !response.body) {
+    throw new AIError(429, "Quota IA atteint sur tous les fournisseurs")
+  }
 
+  const config = providers[providerIndex]
+  if (config.kind === "native") {
+    const result = await fetchCompletion(
+      config,
+      systemPrompt,
+      userPrompt,
+      options
+    )
+    yield result.content
+    return
+  }
+
+  const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ""
 
