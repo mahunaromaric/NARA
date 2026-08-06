@@ -3,10 +3,10 @@ import { buildSections } from "./helpers"
 import type { GenerationContext, BuiltPrompt } from "./types"
 
 const PRO_STYLE = `- Ton professionnel mais humain, adapté à LinkedIn
-- Structure : accroche factuelle → développement → leçon apprise → conclusion
+- Structure : accroche factuelle → développement → conclusion concrète (pas de leçon apprise plaquée)
 - Chaque élément d'histoire doit provenir des faits fournis
 - Pas de hashtags superflus (1-3 max si vraiment pertinents)
-- Longueur adaptée à LinkedIn (150-300 mots)`
+- Longueur adaptée à LinkedIn (150-300 mots), récit incarné et détaillé, pas un résumé`
 
 export function buildStorytellingPrompt(input: GenerationContext): BuiltPrompt {
   const system = buildStylePrompt(input.styleExamples, PRO_STYLE)
@@ -24,7 +24,8 @@ CONSIGNES :
 - Construis le récit exclusivement à partir des faits du contexte : projets, technologies, problèmes, solutions réels.
 - Ne mentionne ni chiffres, ni résultats, ni clients, ni témoignages qui ne sont pas dans le contexte.
 - Ne mets jamais de paroles dans la bouche d'une personne (collègues, clients, supérieurs) sans les paroles exactes du contexte.
-- La leçon doit découler naturellement des faits, sans morale forcée.
+- NE CONCLUS JAMAIS par une leçon de vie ni une morale générique. Termine sur une action, un résultat ou une image CONCRÈTE tiré(e) du vécu.
+- Va au bout de l'histoire : développe chaque étape avec des détails réels au lieu de résumer.
 - Sois authentique, direct, sans formule de conclusion marketing.`
 
   return { system, user }
