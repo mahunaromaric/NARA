@@ -30,6 +30,7 @@ CONSIGNES :
 - Ne mets jamais de paroles dans la bouche de tes proches : si le contexte ne contient pas leurs paroles exactes, raconte le fait sans inventer de dialogue.
 - Si tu ne disposes que de peu de détails, reste au plus près de ce que tu as et sois honnête sur ce que tu ne sais pas.
 - NE CONCLUS JAMAIS par une leçon de vie ni une morale universelle (évite les « la vie m'a appris », « chaque difficulté est une opportunité », « le travail paie toujours », etc.). Termine l'histoire sur une action ou une image CONCRÈTE du vécu.
+- La DERNIÈRE ligne doit être une action, un détail ou une image concret(te) — jamais une réflexion générale, une phrase d'encouragement ou un commentaire conclusif (« on trouve la force de continuer », « c'est ce qui compte »...).
 - Va au bout de l'histoire : ajoute suffisamment d'étapes et de détails réels pour que le récit soit complet et incarné, sans le raccourcir.
 - Une pensée par ligne.`
 

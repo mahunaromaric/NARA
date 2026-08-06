@@ -25,6 +25,7 @@ CONSIGNES :
 - Ne mentionne ni chiffres, ni résultats, ni clients, ni témoignages qui ne sont pas dans le contexte.
 - Ne mets jamais de paroles dans la bouche d'une personne (collègues, clients, supérieurs) sans les paroles exactes du contexte.
 - NE CONCLUS JAMAIS par une leçon de vie ni une morale générique. Termine sur une action, un résultat ou une image CONCRÈTE tiré(e) du vécu.
+- La DERNIÈRE ligne doit être une action, un résultat ou un détail concret — jamais une réflexion générale, une phrase d'encouragement ou un commentaire conclusif.
 - Va au bout de l'histoire : développe chaque étape avec des détails réels au lieu de résumer.
 - Sois authentique, direct, sans formule de conclusion marketing.`
 
