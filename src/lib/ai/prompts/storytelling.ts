@@ -1,24 +1,26 @@
 import { buildStylePrompt } from "./style"
 import { buildSections } from "./helpers"
+import { platformGuidelines, platformName } from "./platform"
 import type { GenerationContext, BuiltPrompt } from "./types"
 
-const PRO_STYLE = `- Ton professionnel mais humain, adapté à LinkedIn
+const PRO_STYLE = `- Ton professionnel mais humain
 - Structure : accroche factuelle → développement → conclusion concrète (pas de leçon apprise plaquée)
 - Chaque élément d'histoire doit provenir des faits fournis
-- Pas de hashtags superflus (1-3 max si vraiment pertinents)
-- Longueur adaptée à LinkedIn (150-300 mots), récit incarné et détaillé, pas un résumé`
+- Longueur et hashtags adaptés à la plateforme (voir CONSIGNES)
+- Récit incarné et détaillé, pas un résumé`
 
 export function buildStorytellingPrompt(input: GenerationContext): BuiltPrompt {
   const system = buildStylePrompt(input.styleExamples, PRO_STYLE)
 
   const sections = buildSections(input)
 
-  const user = `Génère une publication LinkedIn au format storytelling.
+  const user = `Génère une publication pour ${platformName(input.platform)} au format storytelling.
 
 IDÉE : ${input.idea}
 
 ${sections ? `${sections}\n` : ""}
 CONSIGNES :
+${platformGuidelines(input.platform)}
 - Si l'idée te demande de te présenter (présente-moi, qui suis-je, me présenter...) : fais apparaître ton identité (nom complet + ce que tu fais) de façon visible et élégante — en ouverture (ex. « Je suis Romaric GBENOU, développeur web... ») ou au milieu du post, portée par une introduction qui y mène naturellement. Ne la colle jamais en fin de post comme un ajout.
 - Sinon (post normal) : l'accroche doit être un fait précis, pas une phrase générique.
 - Construis le récit exclusivement à partir des faits du contexte : projets, technologies, problèmes, solutions réels.

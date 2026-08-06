@@ -1,5 +1,6 @@
 import { buildStylePrompt } from "./style"
 import { buildSections } from "./helpers"
+import { platformGuidelines, platformName } from "./platform"
 import type { GenerationContext, BuiltPrompt } from "./types"
 
 const HOOK_TYPES = `Les 6 types de hooks (accroches) :
@@ -31,12 +32,13 @@ export function buildHooksPrompt(input: GenerationContext): BuiltPrompt {
 
   const sections = buildSections(input, false)
 
-  const user = `Génère 3 hooks (accroches) différents pour une publication ${input.format === "storytelling-pro" ? "LinkedIn" : input.format === "technique" ? "technique" : "Facebook émotionnelle"}.
+  const user = `Génère 3 hooks (accroches) différents pour une publication ${platformName(input.platform)}.
 
 IDÉE : ${input.idea}
 
 ${sections ? `${sections}\n` : ""}
 CONSIGNES :
+${platformGuidelines(input.platform)}
 - Produis exactement 3 hooks, chacun utilisant un type différent.
 - Types prioritaires pour ce format :
 ${priorities}

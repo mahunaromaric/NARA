@@ -1,5 +1,6 @@
 import { buildStylePrompt } from "./style"
 import { buildSections } from "./helpers"
+import { platformGuidelines, platformName } from "./platform"
 import type { GenerationContext, BuiltPrompt } from "./types"
 
 const TECHNICAL_STYLE = `- Ton clair et précis, sans blabla
@@ -15,12 +16,13 @@ export function buildTechniquePrompt(input: GenerationContext): BuiltPrompt {
 
   const sections = buildSections(input)
 
-  const user = `Rédige une publication technique (tutoriel / partage de connaissances).
+  const user = `Rédige une publication technique (tutoriel / partage de connaissances) pour ${platformName(input.platform)}.
 
 IDÉE : ${input.idea}
 
 ${sections ? `${sections}\n` : ""}
 CONSIGNES :
+${platformGuidelines(input.platform)}
 - Si l'idée te demande de te présenter (présente-moi, qui suis-je, me présenter...) : fais apparaître ton identité (nom complet + ce que tu fais) de façon visible — en ouverture ou au milieu du post.
 - Utilise uniquement les technologies, projets et solutions listés dans le contexte. Aucune invention.
 - N'ajoute aucun outil, aucune pratique, aucun workflow, aucune version, aucun résultat qui n'est pas dans le contexte.
