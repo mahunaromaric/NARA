@@ -51,6 +51,7 @@ export function buildContext(context: GenerationContext): string {
 
   return [
     project ? `Projet : ${project.name}` : "",
+    project?.url ? `Lien du projet : ${project.url}` : "",
     project?.description ? `Description du projet : ${project.description}` : "",
     project?.technologies?.length
       ? `Technologies du projet : ${project.technologies.join(", ")}`

@@ -19,7 +19,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
   }
 
-  const { name, description, technologies, learnings } = await request.json()
+  const { name, description, technologies, learnings, url } =
+    await request.json()
 
   if (!name?.trim() || !description?.trim()) {
     return NextResponse.json(
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
           ? technologies.split(",").map((t: string) => t.trim()).filter(Boolean)
           : (technologies ?? []),
       learnings,
+      url: typeof url === "string" ? url.trim() : null,
     },
   })
 
@@ -64,7 +66,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
   }
 
-  const { id, name, description, technologies, learnings } =
+  const { id, name, description, technologies, learnings, url } =
     await request.json()
 
   if (!id) {
@@ -89,6 +91,7 @@ export async function PATCH(request: Request) {
             ? technologies.split(",").map((t: string) => t.trim()).filter(Boolean)
             : (technologies ?? []),
         learnings,
+        ...(typeof url === "string" ? { url: url.trim() } : {}),
       },
     })
 

@@ -19,6 +19,7 @@ export default function ProjectsPage() {
     description: "",
     technologies: "",
     learnings: "",
+    url: "",
   })
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
@@ -29,6 +30,7 @@ export default function ProjectsPage() {
     description: "",
     technologies: "",
     learnings: "",
+    url: "",
   })
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export default function ProjectsPage() {
       description: project.description,
       technologies: project.technologies.join(", "),
       learnings: project.learnings ?? "",
+      url: project.url ?? "",
     })
   }
 
@@ -80,12 +83,13 @@ export default function ProjectsPage() {
         description: form.description,
         technologies: form.technologies,
         learnings: form.learnings,
+        url: form.url,
       }),
     })
 
     setSaving(false)
     if (res.ok) {
-      setForm({ name: "", description: "", technologies: "", learnings: "" })
+      setForm({ name: "", description: "", technologies: "", learnings: "", url: "" })
       await loadProjects()
     }
   }
@@ -157,6 +161,13 @@ export default function ProjectsPage() {
             onChange={handleChange}
             placeholder="React, Node.js, PostgreSQL... (séparées par des virgules)"
           />
+          <Input
+            label="Lien"
+            name="url"
+            value={form.url}
+            onChange={handleChange}
+            placeholder="https://... (portfolio, site, repo ou démo)"
+          />
           <Textarea
             label="Apprentissages"
             name="learnings"
@@ -211,6 +222,17 @@ export default function ProjectsPage() {
                     <Trash2 size={15} />
                   </Button>
                 </div>
+                {project.url && (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-fit break-all text-sm text-blue underline underline-offset-2"
+                  >
+                    {project.url}
+                  </a>
+                )}
                 <p
                   onClick={() => openProject(project)}
                   className="cursor-pointer whitespace-pre-wrap text-sm text-ink2"
@@ -290,6 +312,13 @@ export default function ProjectsPage() {
                   onChange={handleEditChange}
                   placeholder="React, Node.js, PostgreSQL... (séparées par des virgules)"
                 />
+                <Input
+                  label="Lien"
+                  name="url"
+                  value={editForm.url}
+                  onChange={handleEditChange}
+                  placeholder="https://... (portfolio, site, repo ou démo)"
+                />
                 <Textarea
                   label="Apprentissages"
                   name="learnings"
@@ -316,6 +345,16 @@ export default function ProjectsPage() {
                     {selectedProject.name}
                   </h3>
                 </div>
+                {selectedProject.url && (
+                  <a
+                    href={selectedProject.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-fit break-all text-sm text-blue underline underline-offset-2"
+                  >
+                    {selectedProject.url}
+                  </a>
+                )}
                 <div className="flex flex-col gap-4 overflow-y-auto rounded-lg border border-borderlight bg-zinc-50 p-4">
                   <p className="whitespace-pre-wrap text-sm text-ink2">
                     {selectedProject.description}

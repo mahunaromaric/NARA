@@ -7,6 +7,7 @@ export interface GenerationContext {
     description: string
     technologies: string[]
     learnings: string | null
+    url: string | null
   } | null
   experience?: {
     title: string
