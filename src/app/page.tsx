@@ -40,19 +40,19 @@ export default function Home() {
 
       <main className="flex flex-1 items-center justify-center bg-cream px-6 py-24">
         <div className="flex max-w-2xl flex-col items-center gap-6 text-center">
-          <p className="font-mono text-xs uppercase tracking-widest text-blue">
+          <p className="anim-fade-up font-mono text-xs uppercase tracking-widest text-blue">
             ~ assistant personnel de contenu
           </p>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">
-            Write like <span className="text-blue">you</span>.
+          <h1 className="anim-fade-up anim-delay-1 font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">
+            Write like <span className="hero-underline text-blue">you</span>.
           </h1>
-          <p className="max-w-md text-lg text-muted">
+          <p className="anim-fade-up anim-delay-2 max-w-md text-lg text-muted">
             NARA apprend ta voix, tes projets et tes expériences pour écrire
             des publications qui te ressemblent vraiment.
           </p>
           <Link
             href="/login"
-            className="group inline-flex items-center gap-2 rounded-lg bg-blue px-6 py-3 font-display font-semibold text-white transition-colors hover:bg-bluedark"
+            className="anim-fade-up anim-delay-3 group inline-flex items-center gap-2 rounded-lg bg-blue px-6 py-3 font-display font-semibold text-white transition-all hover:bg-bluedark active:scale-[0.98]"
           >
             Accéder à NARA
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />

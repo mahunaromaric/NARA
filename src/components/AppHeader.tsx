@@ -17,6 +17,7 @@ import {
   Menu,
   X,
 } from "lucide-react"
+import { NavigationProgress } from "@/components/ui/NavigationProgress"
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -74,6 +75,7 @@ export function AppHeader() {
           href="/dashboard"
           className="shrink-0 font-caveat text-3xl font-bold text-ink hover:text-blue transition-colors"
         >
+          <NavigationProgress />
           Nara
         </Link>
 
@@ -90,6 +92,7 @@ export function AppHeader() {
                     : "text-ink2 hover:text-blue hover:bg-bluelight"
                 }`}
               >
+                <NavigationProgress />
                 <item.icon size={16} strokeWidth={2} />
                 <span>{item.label}</span>
               </Link>
@@ -132,6 +135,7 @@ export function AppHeader() {
                         : "text-ink2 hover:text-blue hover:bg-bluelight"
                     }`}
                   >
+                    <NavigationProgress />
                     <item.icon size={18} strokeWidth={2} />
                     <span>{item.label}</span>
                   </Link>

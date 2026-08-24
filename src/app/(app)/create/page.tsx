@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/PageHeader"
 import { Input, Select, Textarea } from "@/components/ui/Field"
 import { Card } from "@/components/ui/Card"
 import { BackLink } from "@/components/ui/BackLink"
+import { SkeletonLine } from "@/components/ui/Skeleton"
 
 interface Quota {
   usedToday: number
@@ -503,6 +504,23 @@ export default function CreatePage() {
       )}
 
       {error && <p className="text-sm text-red-500">{error}</p>}
+
+      {writing && (
+        <div className="flex flex-col gap-4" aria-busy="true">
+          <p className="font-mono text-xs uppercase tracking-widest text-blue">
+            ~ publication en rédaction
+          </p>
+          <Card className="p-6">
+            <div className="space-y-3">
+              <SkeletonLine />
+              <SkeletonLine className="w-11/12" />
+              <SkeletonLine className="w-4/5" />
+              <SkeletonLine />
+              <SkeletonLine className="w-2/3" />
+            </div>
+          </Card>
+        </div>
+      )}
 
       {content && (
         <div className="flex flex-col gap-4">
