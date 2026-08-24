@@ -83,7 +83,7 @@ export default function LoginPage() {
           className="inline-flex items-center justify-center gap-1.5 text-sm text-muted hover:text-blue transition-colors"
         >
           <ArrowLeft size={14} />
-          Retour à l'accueil
+          Retour à l’accueil
         </Link>
       </div>
     </div>

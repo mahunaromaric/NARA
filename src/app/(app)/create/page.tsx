@@ -7,7 +7,7 @@ import type { Project, Experience, Document } from "@prisma/client"
 import type { ContentFormat, Platform } from "@/types"
 import { Button } from "@/components/ui/Button"
 import { PageHeader } from "@/components/ui/PageHeader"
-import { Input, Select, Textarea } from "@/components/ui/Field"
+import { Select, Textarea } from "@/components/ui/Field"
 import { Card } from "@/components/ui/Card"
 import { BackLink } from "@/components/ui/BackLink"
 import { SkeletonLine } from "@/components/ui/Skeleton"
@@ -62,7 +62,6 @@ export default function CreatePage() {
 
   useEffect(() => {
     const paramIdeaId = new URLSearchParams(window.location.search).get("ideaId")
-    if (paramIdeaId) setIdeaId(paramIdeaId)
 
     fetch("/api/ai/usage")
       .then((res) => (res.ok ? res.json() : null))
@@ -81,17 +80,20 @@ export default function CreatePage() {
         setProjects(p.projects ?? [])
         setExperiences(e.experiences ?? [])
         setDocuments(k.documents ?? [])
-        if (paramIdeaId && ideas) {
-          const match = (ideas.ideas ?? []).find(
-            (item: { id: string }) => item.id === paramIdeaId
-          )
-          if (match) setIdea(match.title)
+        if (paramIdeaId) {
+          setIdeaId(paramIdeaId)
+          if (ideas) {
+            const match = (ideas.ideas ?? []).find(
+              (item: { id: string }) => item.id === paramIdeaId
+            )
+            if (match) setIdea(match.title)
+          }
         }
       })
       .catch(() => {
         router.push("/login")
       })
-  }, [])
+  }, [router])
 
   function toggleDoc(id: string) {
     setSelectedDocs((prev) =>

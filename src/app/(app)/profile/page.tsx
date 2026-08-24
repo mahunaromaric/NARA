@@ -147,7 +147,7 @@ export default function ProfilePage() {
           </div>
           <p className="text-xs text-muted">
             Raconte qui tu es : ton parcours, tes valeurs, tes expériences, tes
-            projets. NARA s'en sert pour écrire dans ta voix et s'appuyer sur
+            projets. NARA s’en sert pour écrire dans ta voix et s’appuyer sur
             ton histoire réelle.
           </p>
           <Textarea
@@ -167,7 +167,7 @@ export default function ProfilePage() {
             </p>
           </div>
           <p className="text-xs text-muted">
-            Colle ici tes publications passées que tu aimes. NARA s'en inspire
+            Colle ici tes publications passées que tu aimes. NARA s’en inspire
             pour écrire dans ta voix. Plus tu en ajoutes, mieux il te ressemble.
           </p>
           <Textarea

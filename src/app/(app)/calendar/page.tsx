@@ -118,7 +118,7 @@ export default function CalendarPage() {
               variant="outline"
               onClick={() => setCursor({ year: now.getFullYear(), month: now.getMonth() })}
             >
-              Aujourd'hui
+              Aujourd’hui
             </Button>
             <Button variant="outline" onClick={() => changeMonth(1)} className="p-2">
               <ChevronRight size={16} />

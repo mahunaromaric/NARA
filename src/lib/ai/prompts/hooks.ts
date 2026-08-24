@@ -3,14 +3,6 @@ import { buildSections } from "./helpers"
 import { platformGuidelines, platformName } from "./platform"
 import type { GenerationContext, BuiltPrompt } from "./types"
 
-const HOOK_TYPES = `Les 6 types de hooks (accroches) :
-1. Contradiction — affirmer l'inverse de ce qu'on attend : « Je voulais revenir mais je n'avais plus la force. »
-2. Vulnérabilité — avouer une faiblesse réelle : « Je doutais profondément de moi. »
-3. Fait choquant — un fait précis et surprenant : « L'application plantait en production. »
-4. Question provocatrice — une question qui intrigue : « Pourquoi j'ai arrêté de publier alors que ça marchait ? »
-5. Paradoxe — deux idées qui semblent s'opposer : « J'ai mis 3 mois à comprendre ce que je faisais depuis 2 ans. »
-6. Milieu de l'action — commencer au moment critique : « Ça faisait trois nuits que je ne dormais pas. »`
-
 const PRIORITIES: Record<string, string> = {
   "storytelling-emotionnel":
     "Contradiction, Vulnérabilité, Milieu de l'action (suspens). Interdits pour ce format : fait choquant froid, question provocatrice (trop vendeuse).",

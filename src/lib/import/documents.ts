@@ -79,8 +79,20 @@ export interface FolderImportResult {
   tooLarge: string[]
 }
 
+interface FileEntryLike {
+  kind: "file"
+  name: string
+  getFile: () => Promise<File>
+}
+
+interface DirectoryHandleLike {
+  kind: "directory"
+  name: string
+  values: () => AsyncIterableIterator<FileEntryLike | DirectoryHandleLike>
+}
+
 async function walkDirectory(
-  dirHandle: any,
+  dirHandle: DirectoryHandleLike,
   docs: ImportedDocument[],
   unsupported: string[],
   tooLarge: string[]
@@ -111,8 +123,12 @@ async function walkDirectory(
   }
 }
 
+interface DirectoryPickerWindow extends Window {
+  showDirectoryPicker?: () => Promise<DirectoryHandleLike>
+}
+
 export async function importFromFolder(): Promise<FolderImportResult> {
-  const picker = (window as any).showDirectoryPicker
+  const picker = (window as DirectoryPickerWindow).showDirectoryPicker
   if (typeof picker !== "function") {
     throw new Error("Non supporté")
   }
