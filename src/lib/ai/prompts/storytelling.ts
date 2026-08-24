@@ -30,7 +30,8 @@ ${platformGuidelines(input.platform)}
 - Ne mets jamais de paroles dans la bouche d'une personne (collègues, clients, supérieurs) sans les paroles exactes du contexte.
 - NE CONCLUS JAMAIS par une leçon de vie ni une morale générique. Termine sur une action, un résultat ou une image CONCRÈTE tiré(e) du vécu.
 - La DERNIÈRE ligne doit être une action, un résultat ou un détail concret — jamais une réflexion générale, une phrase d'encouragement ou un commentaire conclusif.
-- Va au bout de l'histoire : développe chaque étape avec des détails réels au lieu de résumer.
+- Creuse l'angle choisi avec des détails réels au lieu de résumer ; n'élargis pas le périmètre pour autant.
+- Si tu remarques que ton texte présente plusieurs facettes (le contexte + le projet + ce que tu as appris + une réflexion finale), coupe tout sauf celle qui sert le mieux l'IDÉE.
 - Sois authentique, direct, sans formule de conclusion marketing.`
 
   return { system, user }

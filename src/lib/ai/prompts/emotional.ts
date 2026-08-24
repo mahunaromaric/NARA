@@ -34,7 +34,7 @@ ${platformGuidelines(input.platform)}
 - Si tu ne disposes que de peu de détails, reste au plus près de ce que tu as et sois honnête sur ce que tu ne sais pas.
 - NE CONCLUS JAMAIS par une leçon de vie ni une morale universelle (évite les « la vie m'a appris », « chaque difficulté est une opportunité », « le travail paie toujours », etc.). Termine l'histoire sur une action ou une image CONCRÈTE du vécu.
 - La DERNIÈRE ligne doit être une action, un détail ou une image concret(te) — jamais une réflexion générale, une phrase d'encouragement ou un commentaire conclusif (« on trouve la force de continuer », « c'est ce qui compte »...).
-- Ajoute des étapes et des détails réels pour ne pas résumer, mais garde toujours une phrase par ligne, jamais de paragraphe.`
+- Ajoute des détails réels pour creuser ton unique angle au lieu de résumer, sans élargir le périmètre ; garde toujours une phrase par ligne, jamais de paragraphe.`
 
   return { system, user }
 }

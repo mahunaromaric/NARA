@@ -74,7 +74,7 @@ export function buildSections(
     : buildIdentity(context)
   const ctx = buildContext(context)
   const knowledge = context.documents?.length
-    ? `CONNAISSANCE :\n${context.documents
+    ? `CONNAISSANCE (réservoir de faits — n'utilise que ce qui sert l'angle choisi) :\n${context.documents
         .map(
           (doc) =>
             `Document « ${doc.title} » (${doc.type}) :\n${doc.content}`
@@ -84,7 +84,9 @@ export function buildSections(
 
   return [
     identity ? `IDENTITÉ DE L'UTILISATEUR :\n${identity}` : "",
-    ctx ? `CONTEXTE :\n${ctx}` : "",
+    ctx
+      ? `CONTEXTE (réservoir de faits — choisis UN seul angle, n'utilise que ce qui le sert) :\n${ctx}`
+      : "",
     knowledge ? `${knowledge}` : "",
   ]
     .filter(Boolean)

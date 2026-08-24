@@ -4,7 +4,7 @@ import { platformGuidelines, platformName } from "./platform"
 import type { GenerationContext, BuiltPrompt } from "./types"
 
 const TECHNICAL_STYLE = `- Ton clair et précis, sans blabla
-- Structure : problème concret → solution → étapes ou exemples → leçon à retenir
+- Structure : problème concret → solution → étapes ou exemples → UNE seule leçon à retenir (tirée des faits)
 - Explique le "pourquoi" avant le "comment"
 - Chaque affirmation technique doit provenir des faits fournis
 - N'invente jamais de technologie, d'outil, de commande ou de version
@@ -28,7 +28,8 @@ ${platformGuidelines(input.platform)}
 - N'ajoute aucun outil, aucune pratique, aucun workflow, aucune version, aucun résultat qui n'est pas dans le contexte.
 - Si une commande ou un outil précis n'est pas dans le contexte, ne l'invente pas : décris la démarche à partir des faits connus.
 - Si un détail technique manque, dis-le honnêtement ou omets-le. Ne comble jamais un vide par une méthode plausible inventée.
-- Structure claire : contexte du problème → ce qui a été fait → résultat → ce que tu en retiens.
+- Structure claire : contexte du problème → ce qui a été fait → résultat → ce que tu en retiens (UNE phrase, directement appuyée sur les faits).
+- Pas de conclusion-conviction (« ça a renforcé ma conviction que », « j'ai compris que », « c'est autant X que Y »).
 - Sois concret et dense. Une phrase = une information utile.
 - Termine par une vraie question d'ouverture, pas une formule commerciale.`
 
