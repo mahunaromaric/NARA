@@ -74,11 +74,11 @@ body {
 }
 
 .anim-fade-up {
-  animation: fade-up 0.3s ease-out both;
+  animation: fade-up 0.3s ease-out backwards;
 }
 
 .anim-fade-in {
-  animation: fade-in 0.25s ease-out both;
+  animation: fade-in 0.25s ease-out backwards;
 }
 
 .anim-delay-1 {
