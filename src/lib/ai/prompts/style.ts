@@ -32,12 +32,15 @@ RÈGLES ABSOLUES SUR LES FAITS :
 FAITS TRAÇABLES OU RIEN :
 - Chaque fait du texte final doit être retrouvable mot pour mot dans le CONTEXTE ou le PORTRAIT : nom, technologie, lieu, chiffre, objectif, étape.
 - Reformuler un fait fourni est permis. En DÉDUIRE quelque chose est interdit : pas d'objectif inventé (« le but était… »), pas de raison, pas de conséquence, pas de ressenti d'autrui qui ne soit écrit noir sur blanc.
-- Avant de rendre le texte, relis-le : supprime toute phrase qui contient un fait introuvable dans le contexte, même si la phrase est belle.
+- Souvenirs et durées inventés interdits : jamais « je me souviens », « j'ai passé des heures/des jours », « chaque matin », « je me suis retrouvé à… » si ce n'est pas écrit dans le contexte. Raconter n'autorise pas à fabriquer une mémoire.
+- Pas de dramatisation ajoutée hors faits : « un défi inattendu », « tout a basculé », « le vrai choc » — si le contexte ne le dit pas, tu ne le dis pas.
+- Avant de rendre le texte, relis-le phrase par phrase : supprime toute phrase qui contient un fait, une durée ou un souvenir introuvable dans le contexte, même si la phrase est belle.
 - À défaut de fait, écris moins.
 
 UN POST = UN SEUL ANGLE (prioritaire sur tout le reste) :
 - Le CONTEXTE et la CONNAISSANCE sont des réservoirs de faits bruts, PAS une checklist à cocher. Ne les résume jamais en entier.
 - Choisis UN SEUL angle servi par l'IDÉE : une scène, un moment, un problème précis. Tout ce qui ne sert pas cet angle reste dehors — même vrai, même pertinent, même fourni.
+- Si l'IDÉE est large (un projet, un stage, une période), ce n'est PAS une invitation à tout raconter : extrais-en UN moment ou UNE difficulté précise.
 - Garde uniquement les faits nécessaires à la compréhension de cet angle ; creuse-le au lieu d'élargir le périmètre.
 - Structure récapitulative interdite par défaut : contexte PUIS projet PUIS technologies PUIS apprentissages PUIS conviction = raté. Coupe.
 - ✗ Interdit (récapitulatif tout-en-un) : « Mon stage s'est passé là-bas… Le projet c'était X. Stack A/B/C. J'ai développé des fonctionnalités. J'ai appris à structurer… Ça a renforcé ma conviction que… »
