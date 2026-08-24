@@ -15,7 +15,6 @@ export default async function AppLayout({
       <div className="flex min-h-screen flex-col lg:pl-56">
         <main className="flex flex-1 flex-col">{children}</main>
         <AppFooter />
-        <div aria-hidden className="h-20 lg:hidden" />
       </div>
       <MobileNav />
     </div>

@@ -9,62 +9,24 @@ import {
   BookOpen,
   Sparkles,
   Calendar,
-  User,
   ArrowRight,
+  CalendarClock,
 } from "lucide-react"
+import type { Post } from "@prisma/client"
 import { Card } from "@/components/ui/Card"
 
-const QUICK_LINKS = [
-  {
-    href: "/create",
-    label: "Créer un post",
-    description: "Choisis une accroche, NARA écrit la suite",
-    icon: PenLine,
-    accent: "text-blue",
-  },
-  {
-    href: "/ideas",
-    label: "Mes idées",
-    description: "Génère des idées de contenu",
-    icon: Sparkles,
-    accent: "text-purple",
-  },
-  {
-    href: "/profile",
-    label: "Mon profil",
-    description: "Ta voix et ton style",
-    icon: User,
-    accent: "text-green",
-  },
-  {
-    href: "/projects",
-    label: "Mes projets",
-    description: "Le contexte de ton travail",
-    icon: FolderKanban,
-    accent: "text-orange",
-  },
-  {
-    href: "/posts",
-    label: "Mes publications",
-    description: "Gère tes posts et leurs statuts",
-    icon: PenLine,
-    accent: "text-pink",
-  },
-  {
-    href: "/knowledge",
-    label: "Ma mémoire",
-    description: "Les documents qui nourrissent NARA",
-    icon: BookOpen,
-    accent: "text-teal",
-  },
-  {
-    href: "/calendar",
-    label: "Calendrier",
-    description: "Planifie tes publications",
-    icon: Calendar,
-    accent: "text-pink",
-  },
-]
+const STATUS_STYLES: Record<string, string> = {
+  brouillon: "bg-zinc-100 text-ink2",
+  a_revoir: "bg-orange/10 text-orange",
+  programme: "bg-bluelight text-blue",
+  publie: "bg-green/10 text-green",
+}
+
+const FORMAT_LABELS: Record<string, string> = {
+  "storytelling-emotionnel": "Émotionnel",
+  technique: "Technique",
+  "storytelling-pro": "Pro",
+}
 
 export default function DashboardPage() {
   const [stats, setStats] = useState({
@@ -74,6 +36,8 @@ export default function DashboardPage() {
     experiences: "—",
     documents: "—",
   })
+  const [posts, setPosts] = useState<Post[]>([])
+  const [now, setNow] = useState(0)
 
   useEffect(() => {
     Promise.all([
@@ -84,6 +48,8 @@ export default function DashboardPage() {
       fetch("/api/ideas").then((r) => r.json()),
     ])
       .then(([p, e, d, ps, id]) => {
+        setNow(Date.now())
+        setPosts(ps.posts ?? [])
         setStats({
           projects: String(p.projects?.length ?? 0),
           experiences: String(e.experiences?.length ?? 0),
@@ -102,6 +68,49 @@ export default function DashboardPage() {
     { label: "Documents", value: stats.documents, icon: BookOpen, color: "text-orange" },
     { label: "Publications", value: stats.ideas, icon: PenLine, color: "text-pink" },
   ]
+
+  const drafts = posts
+    .filter((p) => p.status === "brouillon" || p.status === "a_revoir")
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 3)
+
+  const scheduled = posts
+    .filter(
+      (p) =>
+        p.status === "programme" &&
+        p.scheduledAt &&
+        new Date(p.scheduledAt).getTime() >= now - 86400000
+    )
+    .sort(
+      (a, b) => new Date(a.scheduledAt!).getTime() - new Date(b.scheduledAt!).getTime()
+    )
+    .slice(0, 3)
+
+  const suggestions: { href: string; text: string }[] = []
+  if (Number(stats.documents) === 0) {
+    suggestions.push({
+      href: "/knowledge",
+      text: "Ta mémoire est vide — ajoute un premier document pour nourrir NARA.",
+    })
+  }
+  if (Number(stats.ideasCount) === 0) {
+    suggestions.push({
+      href: "/ideas",
+      text: "Génère tes premières idées de contenu à partir de ton contexte.",
+    })
+  }
+  if (Number(stats.projects) === 0 && Number(stats.experiences) === 0) {
+    suggestions.push({
+      href: "/projects",
+      text: "Ajoute un projet ou une expérience pour donner du contexte réel à NARA.",
+    })
+  }
+  if (suggestions.length === 0) {
+    suggestions.push({
+      href: "/create",
+      text: "Tout est en place. Il ne manque plus qu'à écrire le prochain post.",
+    })
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
@@ -131,32 +140,119 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="flex flex-col gap-4">
-        <p className="font-mono text-xs uppercase tracking-widest text-blue">
-          ~ accès rapides
-        </p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {QUICK_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group flex flex-col gap-3 rounded-xl border border-border bg-white p-6 transition-colors hover:border-blue hover:bg-bluelight"
-            >
-              <div className="flex items-center justify-between">
-                <item.icon size={22} className={item.accent} />
-                <ArrowRight
-                  size={16}
-                  className="text-slate transition-transform group-hover:translate-x-0.5 group-hover:text-blue"
-                />
-              </div>
-              <div>
-                <p className="font-display font-semibold text-ink group-hover:text-blue transition-colors">
-                  {item.label}
+      <div className="flex flex-col gap-6">
+        <Link
+          href="/create"
+          className="group flex items-center justify-between gap-4 rounded-xl border border-blue/20 bg-bluelight p-6 transition-colors hover:border-blue"
+        >
+          <div className="flex items-center gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue text-white">
+              <PenLine size={20} />
+            </span>
+            <div>
+              <p className="font-display font-semibold text-ink transition-colors group-hover:text-blue">
+                Créer un post
+              </p>
+              <p className="text-sm text-muted">
+                Choisis une accroche, NARA écrit la suite.
+              </p>
+            </div>
+          </div>
+          <ArrowRight
+            size={18}
+            className="shrink-0 text-slate transition-transform group-hover:translate-x-1 group-hover:text-blue"
+          />
+        </Link>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="flex flex-col gap-3 lg:col-span-2">
+            <p className="font-mono text-xs uppercase tracking-widest text-blue">
+              ~ reprendre
+            </p>
+            {drafts.length === 0 ? (
+              <Card className="flex items-center gap-3 p-5">
+                <BookOpen size={18} className="shrink-0 text-slate" />
+                <p className="text-sm text-muted">
+                  Aucun brouillon en attente. Tout est propre.
                 </p>
-                <p className="mt-1 text-sm text-muted">{item.description}</p>
-              </div>
-            </Link>
-          ))}
+              </Card>
+            ) : (
+              drafts.map((post) => (
+                <Link key={post.id} href="/posts" className="group">
+                  <Card className="flex flex-col gap-2.5 p-5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-sans text-xs font-medium ${STATUS_STYLES[post.status] ?? STATUS_STYLES.brouillon}`}
+                      >
+                        {post.status}
+                      </span>
+                      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-sans text-xs text-ink2">
+                        {FORMAT_LABELS[post.format] ?? post.format}
+                      </span>
+                      <span className="ml-auto font-mono text-xs text-slate">
+                        {new Date(post.createdAt).toLocaleDateString("fr-FR")}
+                      </span>
+                    </div>
+                    <p className="line-clamp-2 text-sm text-ink2 transition-colors group-hover:text-blue">
+                      {post.content}
+                    </p>
+                  </Card>
+                </Link>
+              ))
+            )}
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <p className="font-mono text-xs uppercase tracking-widest text-blue">
+              ~ programmées
+            </p>
+            {scheduled.length === 0 ? (
+              <Card className="flex items-center gap-3 p-5">
+                <Calendar size={18} className="shrink-0 text-slate" />
+                <p className="text-sm text-muted">Rien de programmé pour l&apos;instant.</p>
+              </Card>
+            ) : (
+              scheduled.map((post) => (
+                <Link key={post.id} href="/calendar" className="group">
+                  <Card className="flex items-start gap-3 p-5">
+                    <CalendarClock size={16} className="mt-0.5 shrink-0 text-blue" />
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs text-blue">
+                        {new Date(post.scheduledAt!).toLocaleDateString("fr-FR", {
+                          day: "numeric",
+                          month: "long",
+                        })}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-sm text-ink2 transition-colors group-hover:text-blue">
+                        {post.content}
+                      </p>
+                    </div>
+                  </Card>
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <p className="font-mono text-xs uppercase tracking-widest text-blue">
+            ~ suggestions
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {suggestions.map((suggestion) => (
+              <Link key={suggestion.href + suggestion.text} href={suggestion.href} className="group">
+                <Card className="flex h-full items-center justify-between gap-3 p-4">
+                  <p className="text-sm text-ink2 transition-colors group-hover:text-blue">
+                    {suggestion.text}
+                  </p>
+                  <ArrowRight
+                    size={15}
+                    className="shrink-0 text-slate transition-transform group-hover:translate-x-0.5 group-hover:text-blue"
+                  />
+                </Card>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </div>

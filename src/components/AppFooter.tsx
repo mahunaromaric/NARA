@@ -1,7 +1,9 @@
 export function AppFooter() {
   return (
     <footer className="mt-auto bg-footer">
-      <div className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-8">
+      <div
+        className="mx-auto flex max-w-6xl flex-col gap-1 px-6 pt-8 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8"
+      >
         <p className="font-caveat text-2xl font-bold text-white">
           Nara
         </p>
