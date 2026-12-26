@@ -25,8 +25,10 @@ export default function LoginPage() {
 
     if (res.ok) {
       router.push("/dashboard")
+      router.refresh()
     } else {
-      setError("Mot de passe incorrect")
+      const data = await res.json().catch(() => null)
+      setError(data?.error ?? "Erreur lors de la connexion")
     }
   }
 

@@ -35,6 +35,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Mot de passe incorrect" }, { status: 401 })
   }
 
-  await createSession()
+  try {
+    await createSession()
+  } catch (error) {
+    console.error("Échec de création de session:", error)
+    return NextResponse.json(
+      { error: "Impossible de créer la session. Vérifiez la base de données." },
+      { status: 500 }
+    )
+  }
+
   return NextResponse.json({ ok: true })
 }
